@@ -62,7 +62,11 @@ if (dock) {
     start.type = "button";
     start.addEventListener("click", async () => {
       start.disabled = true;
-      await act(request.urls.start);
+      const result = await postJSON(request.urls.start);
+      // Open the chat right away from the response; the summary loads on its own afterwards.
+      if (result.ok) showChat(result.data.request);
+      else if (result.status !== 409) alert(result.data.detail || "Something went wrong.");
+      await refresh();
     });
     const dismiss = el("button", "help-dismiss secondary", "Dismiss");
     dismiss.type = "button";
@@ -92,7 +96,40 @@ if (dock) {
     progress.href = request.urls.student_progress;
     progress.title = `${request.student.name}'s progress in this activity`;
     node.querySelector(".chat-titles").append(progress);
+    const summary = el("section", "help-summary");
+    summary.setAttribute("aria-label", "About this student");
+    summary.setAttribute("aria-busy", "true");
+    summary.append(el("p", "help-summary-loading", "Loading summary…"));
+    node.querySelector(".chat-head").after(summary);
+    loadSummary(summary, request.urls.summary);
     return { node, panel, status: "active" };
+  }
+
+  // Never blocks the chat: it is fetched after the panel is on screen, once per chat.
+  async function loadSummary(box, url) {
+    const result = await getJSON(url);
+    box.removeAttribute("aria-busy");
+    if (!result.ok || !result.data.summary) {
+      box.replaceChildren(el("p", "help-summary-error", "Summary unavailable."));
+      return;
+    }
+    const { source, lines } = result.data.summary;
+    const items = el("ul", "help-summary-lines");
+    for (const line of (lines || []).slice(0, 3)) items.append(el("li", "", line));
+    const label = el("p", "help-summary-source", source === "ai" ? "✦ AI summary" : "▦ Stats");
+    box.replaceChildren(label, items);
+  }
+
+  function showChat(request) {
+    const old = cards.get(request.id);
+    if (old && old.status === request.status) return;
+    if (old) old.node.remove();
+    const card = chatCard(request);
+    card.panel.update(request);
+    cards.set(request.id, card);
+    known.add(request.id);
+    list.append(card.node);
+    card.panel.focus();
   }
 
   function render(requests) {

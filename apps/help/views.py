@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.accounts.permissions import can_view_activity, is_teacher
 from apps.levels.models import Level
 
-from . import services
+from . import services, summary
 from .models import HelpRequest
 
 MAX_BODY_BYTES = 10_000
@@ -110,3 +110,11 @@ def inbox(request):
         raise Http404
     open_requests = services.requests_for_teacher(request.user)
     return JsonResponse({"requests": [services.serialize(r) for r in open_requests]})
+
+
+@require_GET
+@login_required
+def teacher_summary(request, pk):
+    """Summary of the student for the activity's teacher. Loaded after the chat opens (it may call the AI)."""
+    help_request = _get_request(pk, request.user, services.is_owner)
+    return JsonResponse({"summary": summary.summary_for(help_request)})

@@ -169,3 +169,11 @@ button.icon { padding: 0.1rem 0.45rem; background: #fff; color: var(--ink); bord
 .help-buttons { display: flex; gap: 0.4rem; margin-top: 0.35rem; }
 .help-progress { font-size: 0.72rem; }
 @media (prefers-reduced-motion: reduce) { .help-card.fresh { animation: none; outline: 3px solid #f2c94c; } }
+
+/* --- help: teacher chat summary (begin) --- */
+.help-summary { margin: 0.35rem 0; padding: 0.35rem 0.5rem; border: 1px dashed var(--line); border-radius: var(--radius); font-size: 0.78rem; }
+.help-summary p { margin: 0; }
+.help-summary-source { font-weight: 600; font-size: 0.7rem; }
+.help-summary-lines { margin: 0.15rem 0 0; padding-left: 1rem; }
+.help-summary-loading, .help-summary-error { font-style: italic; }
+/* --- help: teacher chat summary (end) --- */
