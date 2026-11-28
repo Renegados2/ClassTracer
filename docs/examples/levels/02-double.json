@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "name": "Double it",
+  "description": "Write each input value multiplied by two.",
+  "inputs": {
+    "CT_INPUT_1": [
+      1,
+      2,
+      3,
+      10
+    ]
+  },
+  "expected_outputs": {
+    "CT_OUTPUT_1": [
+      2,
+      4,
+      6,
+      20
+    ]
+  },
+  "blocks": [
+    {
+      "type": "while",
+      "label": "repeat while"
+    },
+    {
+      "type": "has_input",
+      "label": "input has values"
+    },
+    {
+      "type": "read",
+      "label": "read input"
+    },
+    {
+      "type": "write",
+      "label": "write"
+    },
+    {
+      "type": "math",
+      "label": "math",
+      "params": {
+        "op": {
+          "options": [
+            "+",
+            "*"
+          ],
+          "default": "*"
+        }
+      }
+    },
+    {
+      "type": "number",
+      "label": "number"
+    }
+  ],
+  "solution": [
+    {
+      "id": "b1",
+      "type": "while",
+      "args": {
+        "condition": {
+          "type": "has_input",
+          "params": {
+            "tape": 1
+          }
+        }
+      },
+      "body": [
+        {
+          "id": "b2",
+          "type": "write",
+          "params": {
+            "tape": 1
+          },
+          "args": {
+            "value": {
+              "type": "math",
+              "params": {
+                "op": "*"
+              },
+              "args": {
+                "left": {
+                  "type": "read",
+                  "params": {
+                    "tape": 1
+                  }
+                },
+                "right": {
+                  "type": "number",
+                  "params": {
+                    "value": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

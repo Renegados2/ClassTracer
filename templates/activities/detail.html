@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ activity.title }} · ClassTracer{% endblock %}
+{% block content %}
+<h1>{{ activity.title }}</h1>
+{% if activity.description %}<p>{{ activity.description|linebreaksbr }}</p>{% endif %}
+<p class="muted">{{ solved_count }} of {{ total }} solved</p>
+<ol class="level-list path">
+  {% for row in rows %}
+    <li class="card level-row {% if row.solved %}is-solved{% elif row.unlocked %}is-open{% else %}is-locked{% endif %}">
+      <span class="level-state" aria-hidden="true">{% if row.solved %}✓{% elif row.unlocked %}▶{% else %}🔒{% endif %}</span>
+      {% if row.unlocked %}
+        <a href="{% url 'levels:play' row.level.pk %}">{% if row.level.is_test %}Test: {% else %}{{ row.number }}. {% endif %}{{ row.level.name }}</a>
+      {% else %}
+        <span>{% if row.level.is_test %}Test: {% else %}{{ row.number }}. {% endif %}{{ row.level.name }}</span>
+        <span class="muted small">Solve the previous level to unlock</span>
+      {% endif %}
+      {% if row.progress %}<span class="muted small">{{ row.progress.tries }} tr{{ row.progress.tries|pluralize:"y,ies" }}</span>{% endif %}
+    </li>
+  {% empty %}
+    <li class="muted">No levels yet.</li>
+  {% endfor %}
+</ol>
+{% endblock %}

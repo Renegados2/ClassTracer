@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "name": "Add the pairs",
+  "description": "Two input tapes. Add the values that are side by side.",
+  "inputs": {
+    "CT_INPUT_1": [
+      1,
+      5,
+      7
+    ],
+    "CT_INPUT_2": [
+      2,
+      5,
+      3
+    ]
+  },
+  "expected_outputs": {
+    "CT_OUTPUT_1": [
+      3,
+      10,
+      10
+    ]
+  },
+  "blocks": [
+    {
+      "type": "while",
+      "label": "repeat while"
+    },
+    {
+      "type": "has_input",
+      "label": "input has values"
+    },
+    {
+      "type": "read",
+      "label": "read input"
+    },
+    {
+      "type": "write",
+      "label": "write"
+    },
+    {
+      "type": "math",
+      "label": "math",
+      "params": {
+        "op": {
+          "options": [
+            "+",
+            "-"
+          ]
+        }
+      }
+    }
+  ],
+  "solution": [
+    {
+      "id": "b1",
+      "type": "while",
+      "args": {
+        "condition": {
+          "type": "has_input",
+          "params": {
+            "tape": 1
+          }
+        }
+      },
+      "body": [
+        {
+          "id": "b2",
+          "type": "write",
+          "params": {
+            "tape": 1
+          },
+          "args": {
+            "value": {
+              "type": "math",
+              "params": {
+                "op": "+"
+              },
+              "args": {
+                "left": {
+                  "type": "read",
+                  "params": {
+                    "tape": 1
+                  }
+                },
+                "right": {
+                  "type": "read",
+                  "params": {
+                    "tape": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

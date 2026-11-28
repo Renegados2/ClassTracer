@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "name": "Sort evens and odds",
+  "description": "Even numbers go to CT_OUTPUT_1, odd numbers to CT_OUTPUT_2.",
+  "inputs": {
+    "CT_INPUT_1": [
+      4,
+      7,
+      10,
+      3,
+      8
+    ]
+  },
+  "expected_outputs": {
+    "CT_OUTPUT_1": [
+      4,
+      10,
+      8
+    ],
+    "CT_OUTPUT_2": [
+      7,
+      3
+    ]
+  },
+  "blocks": [
+    {
+      "type": "while",
+      "label": "repeat while"
+    },
+    {
+      "type": "if",
+      "label": "if"
+    },
+    {
+      "type": "set",
+      "label": "set",
+      "params": {
+        "var": {
+          "options": [
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "type": "variable",
+      "label": "variable",
+      "params": {
+        "var": {
+          "options": [
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "type": "has_input",
+      "label": "input has values"
+    },
+    {
+      "type": "read",
+      "label": "read input"
+    },
+    {
+      "type": "write",
+      "label": "write"
+    },
+    {
+      "type": "math",
+      "label": "math",
+      "params": {
+        "op": {
+          "options": [
+            "%"
+          ]
+        }
+      }
+    },
+    {
+      "type": "compare",
+      "label": "compare",
+      "params": {
+        "op": {
+          "options": [
+            "==",
+            "!="
+          ]
+        }
+      }
+    },
+    {
+      "type": "number",
+      "label": "number"
+    }
+  ],
+  "solution": [
+    {
+      "id": "b1",
+      "type": "while",
+      "args": {
+        "condition": {
+          "type": "has_input",
+          "params": {
+            "tape": 1
+          }
+        }
+      },
+      "body": [
+        {
+          "id": "b2",
+          "type": "set",
+          "params": {
+            "var": "n"
+          },
+          "args": {
+            "value": {
+              "type": "read",
+              "params": {
+                "tape": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "b3",
+          "type": "if",
+          "args": {
+            "condition": {
+              "type": "compare",
+              "params": {
+                "op": "=="
+              },
+              "args": {
+                "left": {
+                  "type": "math",
+                  "params": {
+                    "op": "%"
+                  },
+                  "args": {
+                    "left": {
+                      "type": "variable",
+                      "params": {
+                        "var": "n"
+                      }
+                    },
+                    "right": {
+                      "type": "number",
+                      "params": {
+                        "value": 2
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "type": "number",
+                  "params": {
+                    "value": 0
+                  }
+                }
+              }
+            }
+          },
+          "body": [
+            {
+              "id": "b4",
+              "type": "write",
+              "params": {
+                "tape": 1
+              },
+              "args": {
+                "value": {
+                  "type": "variable",
+                  "params": {
+                    "var": "n"
+                  }
+                }
+              }
+            }
+          ],
+          "else": [
+            {
+              "id": "b5",
+              "type": "write",
+              "params": {
+                "tape": 2
+              },
+              "args": {
+                "value": {
+                  "type": "variable",
+                  "params": {
+                    "var": "n"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

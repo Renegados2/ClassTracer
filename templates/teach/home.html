@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My activities · ClassTracer{% endblock %}
+{% block content %}
+<h1>My activities</h1>
+<table class="table">
+  <thead><tr><th>Activity</th><th>Join code</th><th>Levels</th><th>Students</th><th>Created</th></tr></thead>
+  <tbody>
+  {% for activity in activities %}
+    <tr>
+      <td><a href="{% url 'teach:activity' activity.pk %}"><strong>{{ activity.title }}</strong></a></td>
+      <td class="code">{{ activity.join_code }}</td>
+      <td>{{ activity.level_count }}</td>
+      <td>{{ activity.student_count }}</td>
+      <td>{{ activity.created_at|date:"M j, Y" }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="muted">No activities yet. Create your first one below.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<section class="card">
+  <h2>New activity</h2>
+  <form method="post">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">Create activity</button>
+  </form>
+  <p class="muted small">A join code is generated automatically. Add levels on the next page.</p>
+</section>
+{% endblock %}

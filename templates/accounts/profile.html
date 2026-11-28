@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load progress_tags %}
+{% block title %}My progress · ClassTracer{% endblock %}
+{% block content %}
+<h1>My progress</h1>
+<div class="stats">
+  <div class="card stat"><strong>{{ totals.solved }}</strong><span>levels solved</span></div>
+  <div class="card stat"><strong>{{ totals.tries }}</strong><span>tries</span></div>
+  <div class="card stat"><strong>{{ totals.time_ms|duration }}</strong><span>time playing</span></div>
+</div>
+
+{% for activity, rows in activities.items %}
+  <h2><a href="{% url 'activities:detail' activity.pk %}">{{ activity.title }}</a></h2>
+  <table class="table">
+    <thead><tr><th>Level</th><th>Status</th><th>Tries</th><th>Tries to solve</th><th>Time</th><th>Last error</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{% if row.level.is_test %}Test: {% endif %}{{ row.level.name }}</td>
+        <td>{% if row.solved %}<span class="badge ok">solved</span>{% else %}{{ row.last_result|result_label }}{% endif %}</td>
+        <td>{{ row.tries }}</td>
+        <td>{{ row.tries_to_solve|default:"–" }}</td>
+        <td>{{ row.time_spent_ms|duration }}</td>
+        <td>{{ row.last_error_type|default:"–" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% empty %}
+  <p class="muted">No attempts yet. <a href="{% url 'activities:home' %}">Pick an activity</a> and press Play!</p>
+{% endfor %}
+
+{% if attempts %}
+<h2>Recent attempts</h2>
+<table class="table">
+  <thead><tr><th>When</th><th>Level</th><th>Try</th><th>Result</th><th>Error</th><th>View</th><th>Time</th></tr></thead>
+  <tbody>
+  {% for a in attempts %}
+    <tr>
+      <td>{{ a.created_at|date:"M j, H:i" }}</td>
+      <td>{{ a.level.name }}</td>
+      <td>#{{ a.try_number }}</td>
+      <td>{{ a.get_result_display }}</td>
+      <td>{{ a.error_type|default:"–" }}</td>
+      <td>{{ a.get_view_display }}</td>
+      <td>{{ a.time_spent_ms|duration }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

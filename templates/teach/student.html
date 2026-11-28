@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load progress_tags %}
+{% block title %}{{ student.username }} · {{ activity.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a></p>
+<h1>{{ student.get_full_name|default:student.username }}</h1>
+<p class="muted">Joined {{ enrollment.joined_at|date:"M j, Y" }}</p>
+
+<table class="table">
+  <thead><tr><th>Level</th><th>Status</th><th>Tries</th><th>Tries to solve</th><th>Time</th><th>Time to solve</th><th>Errors</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    {% with p=row.progress %}
+    <tr>
+      <td>{% if row.level.is_test %}Test: {% endif %}{{ row.level.name }}</td>
+      <td>{% if p.solved %}<span class="badge ok">solved</span>{% elif p %}{{ p.last_result|result_label }}{% else %}<span class="muted">not started</span>{% endif %}</td>
+      <td>{{ p.tries|default:0 }}</td>
+      <td>{{ p.tries_to_solve|default:"–" }}</td>
+      <td>{{ p.time_spent_ms|duration }}</td>
+      <td>{% if p.time_to_solve_ms is not None %}{{ p.time_to_solve_ms|duration }}{% else %}–{% endif %}</td>
+      <td class="small">{% for type, count in p.error_counts.items %}{{ type }} ×{{ count }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</td>
+    </tr>
+    {% endwith %}
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Attempts <span class="muted small">(newest first)</span></h2>
+{% for a in attempts %}
+  <details class="card attempt">
+    <summary>
+      <span>{{ a.created_at|date:"M j, H:i" }}</span>
+      <strong>{{ a.level.name }}</strong>
+      <span>try #{{ a.try_number }}</span>
+      <span class="{% if a.passed %}ok{% else %}bad{% endif %}">{{ a.get_result_display }}</span>
+      {% if a.error_type %}<code>{{ a.error_type }}</code>{% endif %}
+      <span class="muted small">{{ a.get_view_display }} · {{ a.time_spent_ms|duration }} · {{ a.steps }} steps</span>
+    </summary>
+    {% if a.error %}<p class="small">{{ a.error.message }}</p>{% endif %}
+    <pre class="code-block">{{ a.python|default:"(empty program)" }}</pre>
+  </details>
+{% empty %}
+  <p class="muted">No attempts yet.</p>
+{% endfor %}
+{% endblock %}

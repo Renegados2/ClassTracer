@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{% if level %}Edit {{ level.name }}{% else %}New level{% endif %} · ClassTracer{% endblock %}
+{% block content %}
+<p><a href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a></p>
+<h1>{% if level %}Edit level{% else %}New level{% endif %}</h1>
+
+<form method="post" class="level-form" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+  <section class="card">
+    <h2>About</h2>
+    {% include "teach/_field.html" with field=form.name %}
+    {% include "teach/_field.html" with field=form.description %}
+  </section>
+
+  <section class="card">
+    <h2>Tapes</h2>
+    <div class="two-col">
+      {% include "teach/_field.html" with field=form.inputs %}
+      {% include "teach/_field.html" with field=form.outputs %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Allowed blocks</h2>
+    <p class="muted small">Tick the blocks students may use and set their palette labels. You can restrict operators, variable names or tapes.</p>
+    <table class="table blocks-table">
+      <thead><tr><th>Block</th><th>Label</th><th>Restrictions</th></tr></thead>
+      <tbody>
+      {% for row in form.bound_rows %}
+        <tr>
+          <td><label class="check">{{ row.enabled }} <code>{{ row.spec.type }}</code></label><span class="muted small block-kind">{{ row.spec.category }}</span></td>
+          <td>{{ row.label }}{{ row.label.errors }}</td>
+          <td>
+            {% for field in row.options %}
+              <div class="restriction"><span class="muted small">{{ field.label }}</span> {{ field }} {% if field.help_text %}<span class="muted small">{{ field.help_text }}</span>{% endif %}{{ field.errors }}</div>
+            {% empty %}<span class="muted small">–</span>{% endfor %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Solution</h2>
+    {% include "teach/_field.html" with field=form.solution_code %}
+    <p class="muted small">When you save, the solution runs against the tapes. The level is only saved if it produces exactly the expected outputs.</p>
+  </section>
+
+  <div class="form-actions">
+    <button type="submit">Check solution &amp; save</button>
+    <a href="{% url 'teach:activity' activity.pk %}">Cancel</a>
+  </div>
+</form>
+
+{% if level %}
+<form method="post" action="{% url 'teach:level_delete' level.pk %}" class="danger-zone" onsubmit="return confirm('Delete this level and its attempts?');">
+  {% csrf_token %}<button type="submit" class="danger">Delete level</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>{{ level.name }}</h1>
+  <p>This level isn't ready to play yet.</p>
+  {% if can_edit %}<pre class="error-box">{{ error }}</pre><p><a href="{% url 'admin:levels_level_change' level.pk %}">Fix it in Authoring</a></p>{% endif %}
+</section>
+{% endblock %}

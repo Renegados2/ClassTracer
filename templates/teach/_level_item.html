@@ -1,0 +1,12 @@
+<li class="sortable-item" draggable="true" data-id="{{ level.pk }}">
+  <span class="handle" aria-hidden="true">⠿</span>
+  <span class="position"></span>
+  <span class="name">{{ level.name }}</span>
+  <span class="item-actions">
+    <button type="button" class="icon move-up" title="Move up" aria-label="Move {{ level.name }} up">↑</button>
+    <button type="button" class="icon move-down" title="Move down" aria-label="Move {{ level.name }} down">↓</button>
+    <button type="button" class="icon toggle-test" title="Make this the Test / move back to levels">Test</button>
+    <a href="{% url 'levels:play' level.pk %}" title="Play as a student">Preview</a>
+    <a href="{% url 'teach:level_edit' level.pk %}">Edit</a>
+  </span>
+</li>

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "name": "Copy machine",
+  "description": "Move every value from the input tape to the output tape.",
+  "inputs": {
+    "CT_INPUT_1": [
+      3,
+      1,
+      4,
+      1,
+      5
+    ]
+  },
+  "expected_outputs": {
+    "CT_OUTPUT_1": [
+      3,
+      1,
+      4,
+      1,
+      5
+    ]
+  },
+  "blocks": [
+    {
+      "type": "while",
+      "label": "repeat while"
+    },
+    {
+      "type": "has_input",
+      "label": "input has values"
+    },
+    {
+      "type": "read",
+      "label": "read input"
+    },
+    {
+      "type": "write",
+      "label": "write"
+    }
+  ],
+  "solution": [
+    {
+      "id": "b1",
+      "type": "while",
+      "args": {
+        "condition": {
+          "type": "has_input",
+          "params": {
+            "tape": 1
+          }
+        }
+      },
+      "body": [
+        {
+          "id": "b2",
+          "type": "write",
+          "params": {
+            "tape": 1
+          },
+          "args": {
+            "value": {
+              "type": "read",
+              "params": {
+                "tape": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

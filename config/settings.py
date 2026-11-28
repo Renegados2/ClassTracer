@@ -1,0 +1,190 @@
+"""
+Django settings for the ClassTracer project.
+
+All environment-specific values come from a `.env` file in the project root,
+loaded with python-dotenv. See `.env.example` for the full list of variables.
+"""
+
+import importlib.util
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env")
+
+
+def env_bool(name: str, default: bool = False) -> bool:
+    return os.getenv(name, str(default)).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def env_list(name: str, default: str = "") -> list[str]:
+    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
+
+
+# --- Core -------------------------------------------------------------------
+
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]  # required: fail loudly if missing
+DEBUG = env_bool("DJANGO_DEBUG", False)
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+
+
+# --- Applications -----------------------------------------------------------
+
+DJANGO_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+]
+
+LOCAL_APPS = [
+    "apps.accounts",
+    "apps.activities",
+    "apps.levels",
+    "apps.engine",
+    "apps.tutor",
+    "apps.analytics",
+    "apps.help",
+]
+
+INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
+
+AUTH_USER_MODEL = "accounts.User"
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "activities:home"
+LOGOUT_REDIRECT_URL = "accounts:login"
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "apps.help.context_processors.help_settings",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION = "config.asgi.application"
+
+
+# --- Database ---------------------------------------------------------------
+
+DATABASES = {
+    "default": {
+        "ENGINE": os.getenv("DB_ENGINE", "django.db.backends.sqlite3"),
+        "NAME": os.getenv("DB_NAME", str(BASE_DIR / "db.sqlite3")),
+        "USER": os.getenv("DB_USER", ""),
+        "PASSWORD": os.getenv("DB_PASSWORD", ""),
+        "HOST": os.getenv("DB_HOST", ""),
+        "PORT": os.getenv("DB_PORT", ""),
+    }
+}
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# --- Auth -------------------------------------------------------------------
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+
+# --- Internationalization ---------------------------------------------------
+
+LANGUAGE_CODE = os.getenv("DJANGO_LANGUAGE_CODE", "en-us")
+TIME_ZONE = os.getenv("DJANGO_TIME_ZONE", "UTC")
+USE_I18N = True
+USE_TZ = True
+
+
+# --- Static files (plain-JS frontend) ---------------------------------------
+
+STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+
+# --- Email ------------------------------------------------------------------
+
+MAILERS = {
+    "default": {
+        "BACKEND": os.getenv(
+            "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+        ),
+    },
+}
+
+
+# --- Engine (sandboxed Python execution) ------------------------------------
+
+ENGINE_SANDBOX = {
+    # False runs the interpreter in-process (still step-limited); keep True in production.
+    "ENABLED": env_bool("ENGINE_SANDBOX_ENABLED", True),
+    "TIMEOUT_SECONDS": float(os.getenv("ENGINE_TIMEOUT_SECONDS", "2")),
+    "MEMORY_LIMIT_MB": int(os.getenv("ENGINE_MEMORY_LIMIT_MB", "128")),
+    "MAX_STEPS": int(os.getenv("ENGINE_MAX_STEPS", "10000")),
+    "MAX_OUTPUT_ITEMS": int(os.getenv("ENGINE_MAX_OUTPUT_ITEMS", "1000")),
+}
+
+
+# --- Tutor (DUM-E) ----------------------------------------------------------
+
+TUTOR = {
+    "ENABLED": env_bool("TUTOR_ENABLED", False),
+    "PROVIDER": os.getenv("TUTOR_PROVIDER", ""),
+    "MODEL": os.getenv("TUTOR_MODEL", ""),
+    "API_KEY": os.getenv("TUTOR_API_KEY", ""),
+}
+
+
+# --- Teacher help (live chat) -------------------------------------------------
+# "auto": WebSockets through Django Channels when it is installed, otherwise polling.
+# "channels" / "polling" force one. WebSockets also need an ASGI server
+# (`uvicorn config.asgi:application`); under `runserver` the browser falls back to polling.
+
+HELP_REALTIME = os.getenv("HELP_REALTIME", "auto").strip().lower()
+if HELP_REALTIME == "auto":
+    HELP_REALTIME = "channels" if importlib.util.find_spec("channels") else "polling"
+if HELP_REALTIME not in {"channels", "polling"}:
+    raise ValueError("HELP_REALTIME must be auto, channels or polling")
+HELP_POLL_SECONDS = max(1, int(os.getenv("HELP_POLL_SECONDS", "4")))
+
+if HELP_REALTIME == "channels":
+    INSTALLED_APPS.append("channels")
+    _channel_redis = os.getenv("CHANNEL_REDIS_URL", "")
+    CHANNEL_LAYERS = {
+        # In-memory works for one server process (development). Use Redis
+        # (pip install channels-redis, set CHANNEL_REDIS_URL) for several processes.
+        "default": {"BACKEND": "channels_redis.core.RedisChannelLayer", "CONFIG": {"hosts": [_channel_redis]}}
+        if _channel_redis
+        else {"BACKEND": "channels.layers.InMemoryChannelLayer"}
+    }

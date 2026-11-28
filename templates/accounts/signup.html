@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sign up · ClassTracer{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Create a student account</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">Sign up</button>
+  </form>
+  <p class="muted">Teachers: ask an administrator for a teacher account.</p>
+</section>
+{% endblock %}

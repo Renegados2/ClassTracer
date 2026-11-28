@@ -1,0 +1,37 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ClassTracer{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="topbar">
+    <a class="brand" href="{% url 'activities:home' %}">ClassTracer</a>
+    <nav>
+      {% if user.is_authenticated %}
+        <span class="who">{{ user.get_username }} · {{ user.get_role_display }}</span>
+        {% if user.is_student %}<a href="{% url 'accounts:profile' %}">My progress</a>{% endif %}
+        {% if user.is_teacher %}<a href="{% url 'teach:home' %}">My activities</a>{% endif %}
+        {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}" class="inline">{% csrf_token %}<button type="submit" class="link">Log out</button></form>
+      {% else %}
+        <a href="{% url 'accounts:login' %}">Log in</a>
+        <a href="{% url 'accounts:signup' %}">Sign up</a>
+      {% endif %}
+    </nav>
+  </header>
+  {% if messages %}
+    <ul class="messages">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% block main %}<main class="page">{% block content %}{% endblock %}</main>{% endblock %}
+  {% if user.is_teacher %}
+    <aside class="help-dock" id="help-dock" aria-label="Help requests from your students" hidden
+           data-inbox-url="{% url 'help:inbox' %}" data-realtime="{{ help_realtime }}" data-poll-seconds="{{ help_poll_seconds }}"></aside>
+    <script type="module" src="{% static 'js/help/teacher.js' %}"></script>
+  {% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

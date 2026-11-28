@@ -1,0 +1,6 @@
+Django>=6.1,<6.2
+python-dotenv>=1.0
+# Live help chat over WebSockets (optional: without these the chat polls)
+channels>=4.1
+uvicorn>=0.30
+websockets>=12
