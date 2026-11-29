@@ -1,5 +1,5 @@
 ## Inspiration
-Kids usually learn to code with blocks that never become real code, or with a blank Python file. We wanted something in between: a puzzle game where numbers move on conveyor belts, so you can see what your program does.
+People usually learn to code with blocks that never become real code, or with a blank Python file. We wanted something in between: a puzzle game where numbers move on conveyor belts, so you can see what your program does.
 
 ## What it does
 - **Students** join with a code and snap blocks together to move numbers from the input belt to the output belt.
