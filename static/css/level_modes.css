@@ -1,0 +1,8 @@
+/* Level modes (apps/levels/modes): the panel a mode's student UI mounts into. */
+.mode-panel { margin: 0 0 0.5rem; padding: 0.6rem 0.75rem; border: 2px solid var(--line); border-radius: var(--radius); background: #fff; }
+.mode-panel .mode-prompt { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+.mode-panel input[type="text"] { width: 100%; max-width: 28rem; font-family: var(--mono, monospace); }
+.mode-panel .mode-hint { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9em; }
+/* Never color alone: the hint text also says ✓ / ✗. */
+.mode-panel.is-correct { border-color: #2f8f4e; }
+.mode-panel.is-wrong { border-color: #c2410c; }

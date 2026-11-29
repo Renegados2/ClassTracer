@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{{ level.name }} · ClassTracer{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/game.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/game.css' %}"><link rel="stylesheet" href="{% static 'css/level_modes.css' %}">{% endblock %}
 {% block body_class %}game-page{% endblock %}
 {% block main %}
 <main class="game" id="game">
@@ -32,6 +32,8 @@
 
     <div class="work">
       {% if level.description %}<p class="level-description">{{ level.description }}</p>{% endif %}
+      {# Level modes (apps/levels/modes): the mode's student UI component mounts here. #}
+      <section class="mode-panel" id="mode-panel" aria-label="Your answer" hidden></section>
       <div class="play-area" id="play-area">
         <div class="workspace" id="workspace" aria-label="Program as blocks"></div>
         <div class="codeview" id="codeview" aria-label="Program as Python" hidden></div>

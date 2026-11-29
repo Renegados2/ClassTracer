@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 
+from .modes import DEFAULT, MODE_NAMES, get_mode, is_registered
 from .schema import SCHEMA_VERSION, LevelSchemaError, LevelSpec, validate_level
 
 # First path segment of a schema issue -> model field it belongs to.
@@ -35,6 +36,15 @@ class Level(models.Model):
     )
     solution = models.JSONField(
         null=True, blank=True, help_text="Reference block program. When set, it must solve the level."
+    )
+    mode = models.CharField(
+        max_length=32,
+        choices=list(MODE_NAMES.items()),
+        default=DEFAULT,
+        help_text="What students do on this level (apps/levels/modes). default = build the program from blocks.",
+    )
+    mode_config = models.JSONField(
+        default=dict, blank=True, help_text="Settings of the mode, validated by the mode's own schema. {} for default."
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -87,13 +97,24 @@ class Level(models.Model):
         self.available_blocks = data["blocks"]
         self.solution = data.get("solution")
 
+    def get_mode(self):
+        """The level's Mode (apps/levels/modes). Raises KeyError if it isn't implemented."""
+        return get_mode(self.mode)
+
     def clean(self):
+        errors: dict[str, list[str]] = {}
+        spec = None
         try:
-            validate_level(self.to_schema_dict(), check_solution=True)
+            spec = validate_level(self.to_schema_dict(), check_solution=True)
         except LevelSchemaError as exc:
-            errors: dict[str, list[str]] = {}
             for issue in exc.issues:
                 head = issue.path.split(".")[0].split("[")[0]
                 field = _ISSUE_FIELDS.get(head, "__all__")
                 errors.setdefault(field, []).append(str(issue))
-            raise ValidationError(errors) from exc
+        if not is_registered(self.mode):
+            errors.setdefault("mode", []).append(f"The mode “{self.mode}” is not available yet.")
+        elif spec is not None:
+            for issue in self.get_mode().validate(self.mode_config, spec):
+                errors.setdefault("mode_config", []).append(str(issue))
+        if errors:
+            raise ValidationError(errors)

@@ -24,6 +24,7 @@ def _own_level(request, pk) -> Level:
 
 def _save(form: LevelForm, level: Level) -> Level:
     level.apply_spec(form.spec)
+    level.mode, level.mode_config = form.mode_name, form.mode_config
     level.full_clean()
     level.save()
     return level

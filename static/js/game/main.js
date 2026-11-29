@@ -90,13 +90,16 @@ const player = new Player({
     highlight(failing, "error");
     let text = result.tutor.text;
     // help_ladder: DUM-E's own words for the error (the original is kept, folded, in the panel).
-    text = ladder?.afterRun(result) || text;
+    // Level modes keep their own words (the ladder's are about tapes) but still feed the ladder.
+    const ladderText = ladder?.afterRun(result);
+    if (!modeUI) text = ladderText || text;
     if (result.progress?.next_url && result.progress.just_unlocked) text += " The next level is unlocked!";
     const loose = workspace.looseCount();
     if (loose) text += ` (${loose} block${loose === 1 ? "" : "s"} not snapped under ▶ start didn't run.)`;
     lastSummary = text;
     dume.say(text, result.tutor.mood);
     if (result.progress?.next_url) showNext(result.progress.next_url);
+    modeUI?.afterRun?.(result);
     if (result.status === "error" || result.status === "failed") {
       flashError();
       // DUM-E only kicks blocks he can see, so not in code view.
@@ -334,6 +337,7 @@ async function ensureResult() {
     dume.say("Let me run that…", "thinking");
     const payload = { program: workspace.program, layout: workspace.layout, view: mode, elapsed_ms: clock.take() };
     if (mode === "code") payload.code = codeView.value;
+    if (modeUI) Object.assign(payload, modeUI.payload()); // level modes: the mode's own answer
     player.load(await runProgram(level.run_url, payload));
     return true;
   });
@@ -374,6 +378,7 @@ $("speed").addEventListener("input", (e) => {
 });
 
 function intro() {
+  if (modeUI) return level.mode.config.prompt || `Hi, I'm DUM-E! This level is “${level.mode.label}”.`;
   const ins = level.inputs.length;
   const outs = level.expected_outputs.length;
   return `Hi, I'm DUM-E! Read from ${ins} input tape${ins === 1 ? "" : "s"} and fill ${outs} output tape${outs === 1 ? "" : "s"} to match what's expected.`;
@@ -381,8 +386,22 @@ function intro() {
 
 // --- start-up ----------------------------------------------------------------------
 
+// --- level modes (begin): the mode's student UI component (apps/levels/modes) ---
+// The default mode has none: the block editor alone. A mode may show a snippet, always fresh
+// (not the saved draft); the </> toggle shows it as Python like any program.
+const snippet = Array.isArray(level.mode?.snippet) ? level.mode.snippet : null;
+const modeUI = level.mode?.ui
+  ? (await import(level.mode.ui)).mount({
+      root: $("mode-panel"),
+      config: level.mode.config,
+      say: (text, mood) => dume.say(text, mood),
+      onChange: () => invalidate(),
+    })
+  : null;
+// --- level modes (end) ---
+
 try {
-  const draft = storage.get("draft", []); // a workspace state, or a bare program from older drafts
+  const draft = snippet ? { program: structuredClone(snippet) } : storage.get("draft", []); // a workspace state, or a bare program from older drafts
   workspace.setState(draft);
   syncIds(workspace.program);
   for (const stack of workspace.state.loose) syncIds(stack.blocks);
@@ -391,7 +410,7 @@ try {
   storage.set("draft", workspace.state);
 }
 const savedCode = storage.get("code", null);
-if (storage.get("mode", "blocks") === "code" && typeof savedCode === "string") {
+if (!snippet && storage.get("mode", "blocks") === "code" && typeof savedCode === "string") {
   codeView.setCode(savedCode);
   codeDirty = true; // turned into blocks on the next run or toggle
   setMode("code");

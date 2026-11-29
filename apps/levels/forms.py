@@ -16,6 +16,7 @@ from django.core.exceptions import ValidationError
 from apps.engine import blocks as B
 from apps.engine.pycode import PythonConversionError, _literal, from_python, program_to_python
 
+from .modes import DEFAULT, editor_modes, get_mode, is_registered
 from .schema import LevelSchemaError, LevelSpec, validate_level
 
 TAPE_PREFIX_RE = re.compile(r"^\s*CT_(?:INPUT|OUTPUT)_\d+\s*[:=]\s*")
@@ -85,9 +86,33 @@ class LevelForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 10, "class": "mono code-input", "spellcheck": "false"}),
     )
 
+    mode = forms.ChoiceField(
+        required=False,  # blank = default, so older clients that don't send it keep working
+        label="Mode",
+        help_text="What students do on this level. Each mode has its own settings below.",
+    )
+
     def __init__(self, *args, level=None, **kwargs):
         self.level = level
         super().__init__(*args, **kwargs)
+        self.mode_name = DEFAULT
+        self.mode_config: dict = {}
+        current = level.mode if level is not None else DEFAULT
+        self.modes = editor_modes(current)
+        self.fields["mode"].choices = [(m.name, m.label) for m in self.modes]
+        self.fields["mode"].initial = current if is_registered(current) else DEFAULT
+        # One config form per mode, each with its own prefix; the editor shows the selected one.
+        self.mode_forms = {}
+        for mode in self.modes:
+            initial = {}
+            if level is not None and level.mode == mode.name:
+                try:
+                    initial = mode.form_initial(level.mode_config, level.spec())
+                except (LevelSchemaError, KeyError, TypeError, ValueError):
+                    initial = {}
+            self.mode_forms[mode.name] = mode.config_form(
+                self.data if self.is_bound else None, prefix=f"mode-{mode.name}", initial=initial
+            )
         self.block_rows = []
         for spec in B.BLOCKS.values():
             prefix = f"b_{spec.type}"
@@ -141,6 +166,33 @@ class LevelForm(forms.Form):
                     self.initial[key] = ", ".join(str(o) for o in options)
 
     # --- building the level --------------------------------------------------
+
+    def mode_sections(self):
+        """[(mode, its config form, selected?)] for the template."""
+        selected = self["mode"].value() or DEFAULT
+        return [(mode, self.mode_forms[mode.name], mode.name == selected) for mode in self.modes]
+
+    def _clean_mode(self, spec: LevelSpec) -> None:
+        name = self.cleaned_data.get("mode") or DEFAULT
+        mode = get_mode(name)
+        form = self.mode_forms[name]
+        if not form.is_valid():
+            self.add_error("mode", "Check this mode's settings.")
+            return
+        try:
+            config = mode.config_from_form(form.cleaned_data, spec)
+        except ValidationError as exc:
+            for field, errors in exc.message_dict.items():
+                form.add_error(field if field in form.fields else None, errors)
+            self.add_error("mode", "Check this mode's settings.")
+            return
+        issues = mode.validate(config, spec)
+        if issues:
+            for issue in issues:
+                form.add_error(None, str(issue))
+            self.add_error("mode", "Check this mode's settings.")
+            return
+        self.mode_name, self.mode_config = name, config
 
     def bound_rows(self):
         return [
@@ -235,4 +287,6 @@ class LevelForm(forms.Form):
                 if head == "solution":
                     message = issue.message  # paths into the block tree mean little to a teacher
                 self.add_error(field, message)
+        else:
+            self._clean_mode(self.spec)
         return data

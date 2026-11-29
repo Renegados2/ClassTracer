@@ -5,19 +5,20 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.accounts.permissions import can_edit_activity, can_view_activity
 from apps.analytics.services import is_unlocked, next_level, play_sequence, record_attempt, unlocked_level_ids
 from apps.engine.blocks import catalog_as_dict
-from apps.engine.program import validate_layout
+from apps.engine.program import Issue, validate_layout
 from apps.engine.pycode import SNIPPETS, PythonConversionError, from_python, to_python
-from apps.engine.services import run_level
 from apps.help import services as help_services
 from apps.tutor.summaries import summarize
 
 from .models import Level
+from .modes import DEFAULT, is_registered
 from .schema import LevelSchemaError
 
 MAX_PROGRAM_BYTES = 200_000
@@ -53,6 +54,26 @@ def _neighbours(level: Level):
     return previous, following
 
 
+def _mode_data(level, spec) -> dict:
+    """The mode part of the game data. Never includes answers (Mode.public_config)."""
+    mode = level.get_mode()
+    return {
+        "name": mode.name,
+        "label": mode.label,
+        "ui": static(f"js/game/{mode.ui}") if mode.ui else None,
+        "config": mode.public_config(level.mode_config, spec),
+        "snippet": mode.snippet(level.mode_config, spec),
+    }
+
+
+def _broken_mode_issue(level, spec) -> str | None:
+    """Why the level's mode can't be played (unknown mode, or a config that no longer fits)."""
+    if not is_registered(level.mode):
+        return f"mode: “{level.mode}” is not available yet"
+    issues = level.get_mode().validate(level.mode_config, spec)
+    return "; ".join(f"mode_config.{issue}" for issue in issues) or None
+
+
 @login_required
 def play(request, pk):
     level = _get_playable_level(request, pk)
@@ -61,6 +82,9 @@ def play(request, pk):
         return redirect("activities:detail", pk=level.activity_id)
     try:
         spec = level.spec()
+        broken = _broken_mode_issue(level, spec)
+        if broken:
+            raise LevelSchemaError([Issue("", broken)], level.name)
     except LevelSchemaError as exc:
         return render(
             request,
@@ -85,6 +109,7 @@ def play(request, pk):
         "snippets": SNIPPETS,
         "records_attempts": request.user.is_student,
         "help": _help_data(request.user, level),
+        "mode": _mode_data(level, spec),
     }
     return render(
         request,
@@ -104,7 +129,6 @@ def run(request, pk):
     data = _json_body(request)
     if data is None or "program" not in data:
         return JsonResponse({"detail": 'Send JSON like {"program": [...]}.'}, status=400)
-    program = data["program"]
     # Where blocks sit on the canvas; loose blocks are stored, never run. A layout we can't
     # store (malformed, or too many loose blocks) must not stop the program from running.
     layout = data.get("layout")
@@ -112,11 +136,19 @@ def run(request, pk):
         layout = None
     try:
         spec = level.spec()
+        if _broken_mode_issue(level, spec):
+            raise LevelSchemaError([])
     except LevelSchemaError:
         return JsonResponse({"detail": "This level is not configured correctly."}, status=503)
 
-    result = run_level(spec, program)
-    payload = {**result, "tutor": summarize(result)}
+    # The default mode runs the student's program on the engine, as before. Other modes judge
+    # their own submission, but return an engine-shaped result, so the Attempt, its Diagnosis,
+    # the StudentProfile and the help ladder treat it like any other run.
+    result, program, tutor = level.get_mode().evaluate(level.mode_config, spec, data)
+    tutor = tutor or summarize(result)
+    if level.mode != DEFAULT:
+        layout = None  # where the student put blocks isn't part of a mode's answer
+    payload = {**result, "tutor": tutor}
     if request.user.is_student:
         code = data.get("code") if isinstance(data.get("code"), str) else ""
         elapsed = data.get("elapsed_ms")
