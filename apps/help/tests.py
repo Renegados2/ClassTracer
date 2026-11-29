@@ -69,7 +69,11 @@ class RequestCreationTests(HelpFixture, TestCase):
         req = HelpRequest.objects.get()
         self.assertEqual((req.student, req.activity, req.level, req.status), (self.student, self.activity, self.level, "pending"))
         self.assertIsNotNone(req.created_at)
-        self.assertEqual(data["request"]["student"]["name"], "kid")
+        self.assertEqual(data["request"]["student"]["name"], "kid")  # no full name: the username
+        self.student.first_name, self.student.last_name = "Anna", "Vidal"
+        self.student.save()
+        again = self.client.post(reverse("help:request", args=[self.level.pk])).json()
+        self.assertEqual(again["request"]["student"]["name"], "Anna Vidal")
         self.assertEqual(data["request"]["level"]["name"], "First")
 
     def test_game_screen_carries_help_data_for_students_only(self):

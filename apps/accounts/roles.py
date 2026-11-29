@@ -7,6 +7,7 @@ TEACHER_GROUP = "Teacher"
 # Model-level permissions every teacher gets. Which *objects* they may touch is
 # narrowed further by apps.accounts.permissions / admin_mixins.
 TEACHER_PERMISSIONS = {
+    ("accounts", "user"): ("view",),  # narrowed to their own students in UserAdmin
     ("activities", "activity"): ("add", "change", "delete", "view"),
     ("levels", "level"): ("add", "change", "delete", "view"),
     ("activities", "enrollment"): ("delete", "view"),

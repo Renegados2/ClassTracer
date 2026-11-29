@@ -19,6 +19,11 @@ class HelpError(Exception):
 
 # --- visibility ---------------------------------------------------------------
 
+
+def _display_name(user) -> str:
+    """Full name when set (like the rest of the teacher UI), else the username."""
+    return user.get_full_name() or user.get_username()
+
 def is_owner(user, help_request) -> bool:
     """The teacher who owns the activity. Only they see and act on its requests."""
     return is_teacher(user) and help_request.activity.owner_id == user.pk
@@ -122,7 +127,7 @@ def serialize_message(message, student_id) -> dict:
     return {
         "id": message.pk,
         "from": "student" if message.author_id == student_id else "teacher",
-        "author": message.author.get_username(),
+        "author": _display_name(message.author),
         "body": message.body,
         "created_at": _iso(message.created_at),
     }
@@ -133,7 +138,7 @@ def serialize(help_request, *, with_messages=True) -> dict:
     data = {
         "id": pk,
         "status": help_request.status,
-        "student": {"id": help_request.student_id, "name": help_request.student.get_username()},
+        "student": {"id": help_request.student_id, "name": _display_name(help_request.student)},
         "activity": {"id": help_request.activity_id, "title": help_request.activity.title},
         "level": {"id": help_request.level_id, "name": help_request.level.name},
         "created_at": _iso(help_request.created_at),

@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods
 
 from apps.accounts.permissions import can_edit_activity, can_view_activity, student_required
 from apps.analytics.models import LevelProgress
@@ -25,10 +25,12 @@ def home(request):
     return render(request, "activities/home.html", {"activities": activities.select_related("owner")})
 
 
-@require_POST
+@require_http_methods(["GET", "POST"])
 @login_required
 @student_required
 def join(request):
+    if request.method == "GET":  # a typed or refreshed /join/: the form is on the home page
+        return redirect("activities:home")
     try:
         enrollment, created = join_activity(request.user, request.POST.get("code", ""))
     except ValidationError as exc:
