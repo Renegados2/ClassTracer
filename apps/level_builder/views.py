@@ -54,10 +54,13 @@ def describe(request, activity_pk):
                 return _render_review(
                     request, activity, review, draft, notice="Draft from the AI. Check the examples before approving.", preview=preview
                 )
+            reason = result.rejected[0] if result.rejected else ""  # the first one is about the task itself
             form.add_error(
                 None,
-                "The AI's solution couldn't be turned into blocks (tried twice), so it was discarded. "
-                "Try describing the task differently, or write the solution yourself.",
+                "The AI's solution couldn't be turned into blocks (tried twice), so it was discarded"
+                + (f". Reason: {reason}." if reason else ". ")
+                + " The task may need something blocks can't do, such as looking at single letters of a text"
+                " or using a list. Try describing the task differently, or write the solution yourself.",
             )
     return render(request, "level_builder/describe.html", {"activity": activity, "form": form})
 

@@ -1,4 +1,4 @@
-{# Teacher page chrome shared by the level builder pages: sky, sidebar, panel head. Closed by _chrome_bottom.html. #}
+{# Teacher page chrome (level builder, class tools): optional back_url/back_label, kicker, title; sky, sidebar, panel head. Closed by _chrome_bottom.html. #}
 <div class="teach-sky" aria-hidden="true">
   <span class="teach-sky__cloud teach-sky__cloud--1"></span><span class="teach-sky__cloud teach-sky__cloud--2"></span>
   <span class="teach-sky__cloud teach-sky__cloud--3"></span>
@@ -13,7 +13,7 @@
   <div class="teach-main">
     <section class="teach-panel teach-edit" aria-labelledby="teach-level-title">
       <div class="teach-edit__head">
-        <p class="teach-edit__back"><a class="teach-back" href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a></p>
+        <p class="teach-edit__back">{% if back_url %}<a class="teach-back" href="{{ back_url }}">← {{ back_label }}</a>{% else %}<a class="teach-back" href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a>{% endif %}</p>
         <div class="teach-edit__titles">
           <p class="teach-edit__kicker">{{ kicker }}:</p>
           <h1 id="teach-level-title" class="teach-edit__title">{{ title }}</h1>

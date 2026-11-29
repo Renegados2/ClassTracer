@@ -2,7 +2,7 @@
 {% block title %}Review level draft · ClassTracer{% endblock %}
 {% block body_class %}teach-level teach-build{% endblock %}
 {% block content %}
-{% include "level_builder/_chrome_top.html" with kicker=activity.title title="Review level draft" %}
+{% include "teach/_chrome_top.html" with kicker=activity.title title="Review level draft" %}
       <p class="muted teach-level__tip">✦ {% if notice %}{{ notice }} {% endif %}Nothing is saved until you press “Approve &amp; create level”.</p>
 
       <form method="post" action="{% url 'level_builder:review' activity.pk %}" class="level-form" novalidate>{% csrf_token %}
@@ -105,5 +105,5 @@
           </div>
         </div>
       </form>
-{% include "level_builder/_chrome_bottom.html" %}
+{% include "teach/_chrome_bottom.html" %}
 {% endblock %}

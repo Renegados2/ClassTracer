@@ -948,9 +948,14 @@ body.game-page .dume-layer {
   pointer-events: none;
   overflow: visible;
 }
-body.game-page .dume { position: absolute; left: 0; top: 0; pointer-events: none; }
-body.game-page .dume.on-mission { pointer-events: auto; cursor: pointer; }
+/* Only his sprite takes the pointer: click = show/hide his message, drag = move him
+   (during a kick, click = skip). Never while a block is being dragged. */
+body.game-page .dume { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: grab; touch-action: none; }
+body.game-page .dume.held { cursor: grabbing; }
+body.game-page .dume.on-mission { cursor: pointer; }
 body.game-page .dume-layer.dragging .dume { pointer-events: none; }
+body.game-page .dume:focus-visible { outline: 0.1875rem solid var(--game-yellow); outline-offset: 0.125rem; border-radius: 0.25rem; }
+body.game-page .dume-bubble.is-hidden { visibility: hidden; }
 body.game-page .dume-sprite {
   display: block;
   /* Must stay 48x57: dume.js computes W/H = 16*3, 19*3 for his anchor. */
@@ -1135,68 +1140,68 @@ body.game-page > .crt {
 }
 
 /* --- page: a flat dark-purple floor, no cabinet bezel ----------------------- */
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) { background: var(--dash-bg); color: var(--dash-text); font-family: var(--arc-font-body); }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress)::before, :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress)::after { display: none; }   /* retro sky */
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .page {
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) { background: var(--dash-bg); color: var(--dash-text); font-family: var(--arc-font-body); }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress)::before, :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress)::after { display: none; }   /* retro sky */
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .page {
   max-width: 1400px; margin: 0 auto; padding: var(--dash-gap);
   background: none; border: 0; box-shadow: none;
   --ink: var(--dash-text); --muted: var(--dash-muted); --link: var(--dash-yellow); --line: var(--dash-divider);
 }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .page::before, :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .page::after { content: none; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) :focus-visible { outline: 3px solid var(--dash-yellow); outline-offset: 2px; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .page::before, :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .page::after { content: none; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) :focus-visible { outline: 3px solid var(--dash-yellow); outline-offset: 2px; }
 
 /* --- header: logo left, nav right with thin dividers, gradient line under it ---- */
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar {
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar {
   background: var(--dash-bg); padding: 0.9rem var(--dash-gap); box-shadow: none;
   border-bottom: 4px solid transparent; border-image: linear-gradient(90deg, var(--dash-purple), #c2418a 55%, var(--arc-orange)) 1;
 }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar .brand {
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar .brand {
   font-size: 1.15rem; text-shadow: none;
   background: linear-gradient(180deg, #ffe066, var(--dash-yellow) 45%, var(--arc-orange));
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(3px 3px 0 #2a0f52);
 }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar nav { gap: 0; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar nav > * { padding: 0 1rem; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar nav > * + * { border-left: 2px solid var(--dash-divider); }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar nav > a, :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar nav > form .link {
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar nav { gap: 0; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar nav > * { padding: 0 1rem; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar nav > * + * { border-left: 2px solid var(--dash-divider); }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar nav > a, :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar nav > form .link {
   color: var(--dash-text); font-family: var(--arc-font-pixel); font-size: 0.6rem; text-transform: uppercase;
   background: none; border-top: 0; border-right: 0; border-bottom: 0; box-shadow: none;
 }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar nav > form .link { padding: 0.4rem 0; border-left: 0; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar nav > a:hover, :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar nav > form .link:hover { color: var(--dash-yellow); background: none; box-shadow: none; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar nav > form .link { padding: 0.4rem 0; border-left: 0; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar nav > a:hover, :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar nav > form .link:hover { color: var(--dash-yellow); background: none; box-shadow: none; }
 /* the signed-in role: an outlined purple pill with an icon */
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar .who {
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar .who {
   margin-right: 1rem; padding: 0.5rem 0.8rem; color: var(--dash-text);
   border: 3px solid var(--dash-border); border-radius: var(--dash-radius); background: #2a1a5c;
   font-family: var(--arc-font-pixel); font-size: 0.55rem; text-transform: uppercase;
 }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar .who::before { content: none; }   /* no icon on the role pill */
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar .who + * { border-left: 0; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar .who::before { content: none; }   /* no icon on the role pill */
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar .who + * { border-left: 0; }
 
 /* --- layout: narrow sidebar + two stacked panels ------------------------------ */
 .teach-dash { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--dash-gap); align-items: stretch; }
 .teach-main { display: flex; flex-direction: column; gap: var(--dash-gap); min-width: 0; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-side, :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-panel {
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-side, :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-panel {
   background: var(--dash-panel); color: var(--dash-text);
   border: 3px solid var(--dash-border); border-radius: var(--dash-radius);
   box-shadow: 4px 4px 0 #0b0618;
 }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-side { display: flex; flex-direction: column; gap: 12px; padding: var(--dash-gap) 12px; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-panel { padding: var(--dash-gap) calc(var(--dash-gap) + 4px); margin: 0; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-panel.card {      /* the form panel keeps its .card class; drop the parchment */
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-side { display: flex; flex-direction: column; gap: 12px; padding: var(--dash-gap) 12px; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-panel { padding: var(--dash-gap) calc(var(--dash-gap) + 4px); margin: 0; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-panel.card {      /* the form panel keeps its .card class; drop the parchment */
   --ink: var(--dash-text); --muted: var(--dash-muted); --link: var(--dash-yellow); --line: var(--dash-divider);
 }
 
 /* sidebar buttons: full-width purple blocks with a darker bottom edge; active = yellow */
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-side__btn {
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-side__btn {
   display: flex; align-items: center; gap: 0.75rem; min-height: 3.2rem; padding: 0.6rem 0.9rem;
   font-family: var(--arc-font-body); font-weight: 700; font-size: 1.05rem; text-decoration: none;
   color: var(--dash-text); background: var(--dash-purple); border-radius: 6px;
   box-shadow: inset 0 -5px 0 var(--dash-purple-edge);
 }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-side__btn.is-active { color: var(--dash-ink); background: var(--dash-yellow); box-shadow: inset 0 -5px 0 var(--dash-yellow-edge); }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-side__icon { font-size: 1.4rem; line-height: 1; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-side__btn.is-active { color: var(--dash-ink); background: var(--dash-yellow); box-shadow: inset 0 -5px 0 var(--dash-yellow-edge); }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-side__icon { font-size: 1.4rem; line-height: 1; }
 .teach-side__art { margin-top: auto; min-height: 10rem; image-rendering: pixelated; }   /* trophy sprite goes here */
 
 /* --- panel titles: big yellow pixel text with a hard shadow and an icon -------- */
@@ -1210,41 +1215,41 @@ body.teach-home .teach-panel--new .teach-panel__title::before { content: "+" / "
 
 /* --- activity table: no outer grid, thin separators, yellow highlighted row ---- */
 .teach-table-wrap { overflow-x: auto; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table {
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table {
   width: 100%; min-width: 40rem; margin: 0; border-collapse: collapse;
   background: transparent; color: var(--dash-text); border: 0; box-shadow: none;
   font-family: var(--arc-font-body); font-size: 1.05rem;
 }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table th {
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table th {
   padding: 0.6rem 0.75rem; background: none; border: 0;
   border-bottom: 2px solid var(--dash-divider);
   font-family: var(--arc-font-pixel); font-size: 0.6rem; text-transform: uppercase; color: var(--dash-lavender);
 }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table td {
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table td {
   padding: 0.7rem 0.75rem; border-bottom: 2px solid var(--dash-divider); background: none; vertical-align: middle;
 }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table :is(th, td):first-child { padding-left: 2rem; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table .teach-num { text-align: center; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table td.teach-num { font-family: var(--arc-font-pixel); font-size: 0.7rem; }   /* numbers in the pixel font (CLAUDE.md §6) */
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table td.code { font-family: var(--arc-font-mono); letter-spacing: 0.08em; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table a { color: var(--dash-text); text-decoration: none; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table a strong { font-weight: 600; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table a strong::before { content: none; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:nth-child(even) { background: none; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table :is(th, td):first-child { padding-left: 2rem; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table .teach-num { text-align: center; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table td.teach-num { font-family: var(--arc-font-pixel); font-size: 0.7rem; }   /* numbers in the pixel font (CLAUDE.md §6) */
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table td.code { font-family: var(--arc-font-mono); letter-spacing: 0.08em; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table a { color: var(--dash-text); text-decoration: none; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table a strong { font-weight: 600; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table a strong::before { content: none; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:nth-child(even) { background: none; }
 /* hover or keyboard focus: yellow row, dark text AND a ▶ marker (not colour alone) */
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:hover, :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within { background: var(--dash-yellow); }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:hover td, :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within td,
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:hover a, :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within a { color: var(--dash-ink); box-shadow: none; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:hover td:first-child::before,
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within td:first-child::before {
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:hover, :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within { background: var(--dash-yellow); }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:hover td, :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within td,
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:hover a, :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within a { color: var(--dash-ink); box-shadow: none; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:hover td:first-child::before,
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within td:first-child::before {
   content: "▶" / ""; position: absolute; left: 0.6rem; top: 50%; transform: translateY(-50%); color: var(--dash-ink);
 }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within { outline: 3px solid var(--dash-yellow); outline-offset: 2px; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within a:focus-visible { outline: 3px solid var(--dash-ink); outline-offset: 2px; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table td.muted { color: var(--dash-muted); }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:has(td.muted):hover { background: none; }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:has(td.muted):hover td { color: var(--dash-muted); }
-:is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:has(td.muted) td:first-child::before { content: none; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within { outline: 3px solid var(--dash-yellow); outline-offset: 2px; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:focus-within a:focus-visible { outline: 3px solid var(--dash-ink); outline-offset: 2px; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table td.muted { color: var(--dash-muted); }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:has(td.muted):hover { background: none; }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:has(td.muted):hover td { color: var(--dash-muted); }
+:is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-table tbody tr:has(td.muted) td:first-child::before { content: none; }
 
 /* the whole row opens the activity: the title link stretches over its row (CSS only, the link stays the real target) */
 body.teach-home .teach-table tbody tr { position: relative; cursor: pointer; }
@@ -1291,17 +1296,17 @@ body.teach-home .teach-panel--new > p.muted { margin: var(--dash-gap) 0 0; color
 /* --- narrow screens: sidebar stacks above, table scrolls inside its panel ------ */
 @media (max-width: 860px) {
   .teach-dash { grid-template-columns: 1fr; }
-  :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-side { flex-direction: row; flex-wrap: wrap; }
-  :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-side__btn { flex: 1 1 12rem; }
+  :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-side { flex-direction: row; flex-wrap: wrap; }
+  :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-side__btn { flex: 1 1 12rem; }
   .teach-side__art, .teach-new__art { display: none; }
   .teach-new { grid-template-columns: 1fr; }
   body.teach-home .teach-new form > div { grid-template-columns: 1fr; }
   body.teach-home .teach-new form > div > :not(label) { grid-column: 1; }
-  :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar nav > * { padding: 0 0.6rem; }
+  :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar nav > * { padding: 0 0.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   body.teach-home .teach-new button[type="submit"]:active { transform: none; }
-  :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar .brand::before, :is(body.teach-home, body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar .brand::after { animation: none; }
+  :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar .brand::before, :is(body.teach-home, body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar .brand::after { animation: none; }
 }
 
 /* =============================================================================
@@ -1324,11 +1329,11 @@ body.teach-home .teach-panel--new > p.muted { margin: var(--dash-gap) 0 0; color
 }
 
 /* --- page: navy sky fading into a purple→orange sunset ---------------------- */
-:is(body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) {
+:is(body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) {
   background: linear-gradient(180deg, #120c2a 0%, #170f36 40%, #2f1660 66%, #7a2a8f 84%, #c2418a 93%, #ff8a3d 100%) fixed;
 }
-:is(body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .topbar { border-bottom: 2px solid var(--arc-orange); border-image: none; }
-:is(body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .page { position: relative; z-index: 1; }
+:is(body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .topbar { border-bottom: 2px solid var(--arc-orange); border-image: none; }
+:is(body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .page { position: relative; z-index: 1; }
 
 /* decorative sky on the right: pixel clouds + 4-point stars, click-through */
 .teach-sky { position: fixed; top: 4.5rem; right: 0; bottom: 0; width: 20vw; min-width: 9rem; pointer-events: none; z-index: -1; }   /* under the panels, inside .page's stacking context */
@@ -1358,147 +1363,147 @@ body.teach-home .teach-panel--new > p.muted { margin: var(--dash-gap) 0 0; color
 @keyframes teach-twinkle { 50% { opacity: 0.35; transform: scale(0.7); } }
 
 /* --- main panel: back pill + kicker + big title, then stacked sub-panels ------ */
-:is(body.teach-activity, body.teach-level) .teach-edit { display: flex; flex-direction: column; gap: 12px; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-edit { display: flex; flex-direction: column; gap: 12px; }
 .teach-edit__head { display: flex; align-items: flex-start; gap: 1.5rem; margin-bottom: 6px; flex-wrap: wrap; }
 .teach-edit__back { margin: 0; }
-:is(body.teach-activity, body.teach-level) .teach-back {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-back {
   display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1rem;
   font-family: var(--arc-font-pixel); font-size: 0.6rem; text-transform: uppercase; text-decoration: none;
   color: var(--dash-text); background: #2a1a5c; border: 3px solid var(--dash-border); border-radius: 999px;
   box-shadow: 3px 3px 0 #0b0618;
 }
-:is(body.teach-activity, body.teach-level) .teach-back:hover { color: var(--dash-yellow); }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-back:hover { color: var(--dash-yellow); }
 .teach-edit__titles { min-width: 0; }
-:is(body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-edit__kicker { margin: 0 0 0.5rem; font-family: var(--arc-font-pixel); font-size: 0.65rem; color: var(--dash-yellow); }
-:is(body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-edit__title {
+:is(body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-edit__kicker { margin: 0 0 0.5rem; font-family: var(--arc-font-pixel); font-size: 0.65rem; color: var(--dash-yellow); }
+:is(body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-edit__title {
   display: flex; align-items: center; gap: 0.9rem; margin: 0; overflow-wrap: anywhere;
   font-family: var(--arc-font-pixel); font-size: 1.5rem; line-height: 1.35; color: var(--dash-yellow);
   text-shadow: 3px 3px 0 #0b0618;
 }
-:is(body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-edit__title::before { content: "★" / ""; flex: none; }
+:is(body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-edit__title::before { content: "★" / ""; flex: none; }
 
 /* sub-panels: the existing .card sections, re-skinned (no parchment) */
-:is(body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-sub {
+:is(body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-sub {
   --ink: var(--dash-text); --muted: var(--dash-muted); --link: var(--dash-yellow); --line: var(--dash-divider);
   margin: 0; padding: 14px 18px; color: var(--dash-text); background: var(--edit-sub);
   border: 3px solid var(--edit-sub-border); border-radius: 6px; box-shadow: none;
 }
-:is(body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-sub a:not(.button) { color: var(--dash-yellow); }
-:is(body.teach-activity, body.teach-level, body.student-home, body.student-activity, body.student-progress) .teach-sub .muted { color: var(--dash-muted); }
+:is(body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-sub a:not(.button) { color: var(--dash-yellow); }
+:is(body.teach-activity, body.teach-level, body.teach-class, body.student-home, body.student-activity, body.student-progress) .teach-sub .muted { color: var(--dash-muted); }
 
 /* section headers: icon + pixel label */
-:is(body.teach-activity, body.teach-level) .teach-sub h2 {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub h2 {
   display: flex; align-items: center; gap: 0.7rem; margin: 0.2rem 0; padding: 0; background: none;
   font-family: var(--arc-font-pixel); font-size: 0.75rem; color: var(--dash-text);
 }
-:is(body.teach-activity, body.teach-level) .teach-sub h2::before { font-family: var(--arc-font-body); font-size: 1.4rem; line-height: 1; color: var(--dash-lavender); }
-:is(body.teach-activity, body.teach-level) .teach-sub--levels h2::before { content: "▦" / ""; }
-:is(body.teach-activity, body.teach-level) .teach-sub--students h2::before { content: "☺" / ""; }
-:is(body.teach-activity, body.teach-level) .teach-sub h2 .muted { font-family: var(--arc-font-body); }
-:is(body.teach-activity, body.teach-level) .teach-sub h3 { font-family: var(--arc-font-pixel); font-size: 0.65rem; color: var(--dash-text); margin: 1rem 0 0.4rem; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub h2::before { font-family: var(--arc-font-body); font-size: 1.4rem; line-height: 1; color: var(--dash-lavender); }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--levels h2::before { content: "▦" / ""; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--students h2::before { content: "☺" / ""; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub h2 .muted { font-family: var(--arc-font-body); }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub h3 { font-family: var(--arc-font-pixel); font-size: 0.65rem; color: var(--dash-text); margin: 1rem 0 0.4rem; }
 .teach-visually-hidden {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
 /* --- details form: each field is its own sub-panel, input full width ---------- */
-:is(body.teach-activity, body.teach-level) .teach-sub--details { padding: 0; background: none; border: 0; }
-:is(body.teach-activity, body.teach-level) .teach-sub--details form { display: flex; flex-direction: column; gap: 12px; }
-:is(body.teach-activity, body.teach-level) .teach-sub--details form > div {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details { padding: 0; background: none; border: 0; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details form { display: flex; flex-direction: column; gap: 12px; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details form > div {
   display: flex; flex-direction: column; gap: 0.6rem; padding: 14px 18px;
   background: var(--edit-sub); border: 3px solid var(--edit-sub-border); border-radius: 6px;
 }
-:is(body.teach-activity, body.teach-level) .teach-sub--details label {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details label {
   display: flex; align-items: center; gap: 0.7rem;
   font-family: var(--arc-font-pixel); font-size: 0.75rem; text-transform: none; color: var(--dash-text);
 }
-:is(body.teach-activity, body.teach-level) .teach-sub--details label::before { font-family: var(--arc-font-body); font-size: 1.4rem; line-height: 1; color: var(--dash-lavender); }
-:is(body.teach-activity, body.teach-level) .teach-sub--details label[for="id_title"]::before { content: "▤" / ""; }
-:is(body.teach-activity, body.teach-level) .teach-sub--details label[for="id_description"]::before { content: "☰" / ""; }
-:is(body.teach-activity, body.teach-level) .teach-sub--details :is(input:not([type="hidden"]), textarea) {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details label::before { font-family: var(--arc-font-body); font-size: 1.4rem; line-height: 1; color: var(--dash-lavender); }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details label[for="id_title"]::before { content: "▤" / ""; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details label[for="id_description"]::before { content: "☰" / ""; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details :is(input:not([type="hidden"]), textarea) {
   width: 100%; padding: 0.7rem 0.9rem; color: var(--edit-field-ink); background: var(--edit-field);
   border: 2px solid var(--edit-field-edge); border-radius: 4px;
   box-shadow: inset 3px 3px 0 rgb(30 20 64 / 0.16);
   font-family: var(--arc-font-mono); font-size: 1rem; caret-color: var(--edit-field-ink);
 }
-:is(body.teach-activity, body.teach-level) .teach-sub--details textarea { min-height: 6.5rem; resize: vertical; }
-:is(body.teach-activity, body.teach-level) .teach-sub--details :is(input, textarea)::placeholder { color: var(--edit-field-hint); opacity: 1; }
-:is(body.teach-activity, body.teach-level) .teach-sub--details :is(input, textarea):focus {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details textarea { min-height: 6.5rem; resize: vertical; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details :is(input, textarea)::placeholder { color: var(--edit-field-hint); opacity: 1; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details :is(input, textarea):focus {
   outline: 3px solid var(--dash-yellow); outline-offset: 2px; box-shadow: inset 3px 3px 0 rgb(30 20 64 / 0.16);
 }
-:is(body.teach-activity, body.teach-level) .teach-sub--details .helptext { color: var(--dash-muted); font-size: 0.85rem; }
-:is(body.teach-activity, body.teach-level) .teach-sub--details .errorlist { color: var(--edit-danger); }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details .helptext { color: var(--dash-muted); font-size: 0.85rem; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--details .errorlist { color: var(--edit-danger); }
 
 /* --- summary strip: the join code, yellow label over an off-white value -------- */
-:is(body.teach-activity, body.teach-level) .teach-summary {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-summary {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-evenly; gap: 1rem 2rem;
   background: var(--edit-strip); box-shadow: inset 3px 3px 0 #0b0618;
 }
-:is(body.teach-activity, body.teach-level) .teach-summary > div { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
-:is(body.teach-activity, body.teach-level) .teach-summary .muted.small {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-summary > div { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-summary .muted.small {
   font-family: var(--arc-font-pixel); font-size: 0.6rem; text-transform: uppercase; color: var(--dash-yellow);
 }
-:is(body.teach-activity, body.teach-level) .teach-summary .code.big {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-summary .code.big {
   padding: 0; background: none; border: 0; color: var(--dash-text); text-shadow: none;
   font-family: var(--arc-font-pixel); font-size: 1.2rem; letter-spacing: 0.2em;
 }
 
 /* --- buttons: yellow primary, dark outlined secondary -------------------------- */
-:is(body.teach-activity, body.teach-level) .teach-main :is(button, .button) {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main :is(button, .button) {
   font-family: var(--arc-font-pixel); font-size: 0.6rem; text-transform: uppercase; border-radius: 6px;
 }
-:is(body.teach-activity, body.teach-level) .teach-main .button:not(.secondary) {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main .button:not(.secondary) {
   color: var(--dash-ink); background: var(--dash-yellow); border: 0;
   box-shadow: inset 0 -4px 0 var(--dash-yellow-edge), 3px 3px 0 #0b0618;
 }
-:is(body.teach-activity, body.teach-level) .teach-main .button:not(.secondary):hover { background: #ffd666; }
-:is(body.teach-activity, body.teach-level) .teach-main :is(button.secondary, .button.secondary, button.danger, button.icon) {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main .button:not(.secondary):hover { background: #ffd666; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main :is(button.secondary, .button.secondary, button.danger, button.icon) {
   color: var(--dash-text); background: var(--dash-panel); border: 3px solid var(--dash-border);
   box-shadow: 3px 3px 0 #0b0618;
 }
-:is(body.teach-activity, body.teach-level) .teach-main :is(button.secondary, .button.secondary, button.icon):hover { color: var(--dash-yellow); background: #2a1a5c; }
-:is(body.teach-activity, body.teach-level) .teach-main :is(button, .button):active { transform: translateY(2px); box-shadow: 1px 1px 0 #0b0618; }
-:is(body.teach-activity, body.teach-level) .teach-tools { margin: 0; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main :is(button.secondary, .button.secondary, button.icon):hover { color: var(--dash-yellow); background: #2a1a5c; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main :is(button, .button):active { transform: translateY(2px); box-shadow: 1px 1px 0 #0b0618; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-tools { margin: 0; }
 
 /* --- levels: dark sortable rows; empty / drop zones change border style too ---- */
-:is(body.teach-activity, body.teach-level) .sortable-item {
+:is(body.teach-activity, body.teach-level, body.teach-class) .sortable-item {
   color: var(--dash-text); background: var(--dash-panel);
   border: 2px solid var(--edit-sub-border); border-radius: 4px; box-shadow: 3px 3px 0 #0b0618;
 }
-:is(body.teach-activity, body.teach-level) .sortable-item .handle { color: var(--dash-muted); }
-:is(body.teach-activity, body.teach-level) .sortable-item .position { color: var(--dash-yellow); }
-:is(body.teach-activity, body.teach-level) .sortable-item a { color: var(--dash-yellow); }
-:is(body.teach-activity, body.teach-level) :is(.sortable.is-empty, .test-zone) { border: 3px dashed var(--dash-border); border-radius: 6px; }
-:is(body.teach-activity, body.teach-level) .test-zone .sortable-item { background: #2e1d5e; border-color: var(--dash-yellow-edge); }
-:is(body.teach-activity, body.teach-level) .sortable.drop-target { border: 3px solid var(--dash-yellow); background: #2f2160; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .sortable-item .handle { color: var(--dash-muted); }
+:is(body.teach-activity, body.teach-level, body.teach-class) .sortable-item .position { color: var(--dash-yellow); }
+:is(body.teach-activity, body.teach-level, body.teach-class) .sortable-item a { color: var(--dash-yellow); }
+:is(body.teach-activity, body.teach-level, body.teach-class) :is(.sortable.is-empty, .test-zone) { border: 3px dashed var(--dash-border); border-radius: 6px; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .test-zone .sortable-item { background: #2e1d5e; border-color: var(--dash-yellow-edge); }
+:is(body.teach-activity, body.teach-level, body.teach-class) .sortable.drop-target { border: 3px solid var(--dash-yellow); background: #2f2160; }
 
-:is(body.teach-activity, body.teach-level) .teach-sub--students .teach-table { min-width: 36rem; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-sub--students .teach-table { min-width: 36rem; }
 
 /* --- bottom action bar: destructive left (outlined), Save right (yellow) ------- */
 .teach-actionbar {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
   margin-top: 6px; padding-top: 16px; border-top: 3px solid var(--dash-divider);
 }
-:is(body.teach-activity, body.teach-level) .teach-actionbar .danger-zone { margin: 0; text-align: left; }
-:is(body.teach-activity, body.teach-level) .teach-main button.danger { display: inline-flex; align-items: center; gap: 0.8rem; padding: 0.85rem 1.2rem; }
-:is(body.teach-activity, body.teach-level) .teach-main button.danger:hover { color: var(--edit-danger); border-color: var(--edit-danger); background: #3a1530; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-actionbar .danger-zone { margin: 0; text-align: left; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main button.danger { display: inline-flex; align-items: center; gap: 0.8rem; padding: 0.85rem 1.2rem; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main button.danger:hover { color: var(--edit-danger); border-color: var(--edit-danger); background: #3a1530; }
 /* pixel trash can icon (handle, lid, can), drawn in currentColor */
-:is(body.teach-activity, body.teach-level) .teach-main button.danger::before {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main button.danger::before {
   content: ""; width: 14px; height: 16px; flex: none; image-rendering: pixelated;
   background:
     linear-gradient(currentColor, currentColor) 5px 0 / 4px 2px no-repeat,
     linear-gradient(currentColor, currentColor) 0 2px / 14px 2px no-repeat,
     linear-gradient(currentColor, currentColor) 2px 6px / 10px 10px no-repeat;
 }
-:is(body.teach-activity, body.teach-level) .teach-main .teach-save {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main .teach-save {
   display: inline-flex; align-items: center; gap: 0.8rem; margin-left: auto; padding: 0.95rem 1.5rem;
   font-size: 0.75rem; color: var(--dash-ink); background: var(--dash-yellow); border: 0;
   box-shadow: inset 0 -5px 0 var(--dash-yellow-edge), 3px 3px 0 #0b0618;
 }
-:is(body.teach-activity, body.teach-level) .teach-main .teach-save:hover { background: #ffd666; color: var(--dash-ink); }
-:is(body.teach-activity, body.teach-level) .teach-main .teach-save:active { box-shadow: inset 0 -3px 0 var(--dash-yellow-edge), 1px 1px 0 #0b0618; }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main .teach-save:hover { background: #ffd666; color: var(--dash-ink); }
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main .teach-save:active { box-shadow: inset 0 -3px 0 var(--dash-yellow-edge), 1px 1px 0 #0b0618; }
 /* pixel floppy disk icon: dark body, cut corner, cream shutter, yellow label */
-:is(body.teach-activity, body.teach-level) .teach-main .teach-save::before {
+:is(body.teach-activity, body.teach-level, body.teach-class) .teach-main .teach-save::before {
   content: ""; width: 18px; height: 18px; flex: none; image-rendering: pixelated;
   clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 0 100%);
   background:
@@ -1510,12 +1515,12 @@ body.teach-home .teach-panel--new > p.muted { margin: var(--dash-gap) 0 0; color
 /* --- narrow screens and reduced motion ---------------------------------------- */
 @media (max-width: 1100px) { .teach-sky { display: none; } }
 @media (max-width: 860px) {
-  :is(body.teach-activity, body.teach-level) .teach-edit__title { font-size: 1.1rem; }
-  :is(body.teach-activity, body.teach-level) .teach-summary { justify-content: flex-start; }
+  :is(body.teach-activity, body.teach-level, body.teach-class) .teach-edit__title { font-size: 1.1rem; }
+  :is(body.teach-activity, body.teach-level, body.teach-class) .teach-summary { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .teach-sky__star { animation: none; }
-  :is(body.teach-activity, body.teach-level) .teach-main :is(button, .button):active { transform: none; }
+  :is(body.teach-activity, body.teach-level, body.teach-class) .teach-main :is(button, .button):active { transform: none; }
 }
 
 /* desktop: the dashboard fits the window, no page scroll; only a long activity list scrolls in its panel */
@@ -1871,6 +1876,8 @@ body.game-page .zoom-btn {
   box-shadow: 0 0.25rem 0 var(--game-ink);
 }
 body.game-page .zoom-btn.zoom-level { min-width: 4.25rem; font-size: 0.55rem; }
+/* the pixel font has no "−" glyph: −/+ use the bold body font so they read clearly */
+body.game-page .zoom-btn:not(.zoom-level) { font-family: var(--arc-font-body); font-size: 1.35rem; font-weight: 700; }
 body.game-page .zoom-btn:hover:not(:disabled) { color: var(--game-yellow); border-color: var(--game-yellow); }
 body.game-page .zoom-btn:active:not(:disabled) { transform: translateY(0.1875rem); box-shadow: 0 0.0625rem 0 var(--game-ink); }
 body.game-page .zoom-btn:disabled { opacity: 0.45; cursor: default; }
@@ -1882,11 +1889,87 @@ body.game-page .level-card { scrollbar-width: thin; scrollbar-color: var(--game-
 body.game-page .mode-panel { max-height: none; overflow: visible; }
 
 /* run controls and labels were 0.42–0.46rem: hard to read; a touch bigger */
-body.game-page .ctl { min-height: 2rem; padding: 0.3rem 0.6rem; font-size: 0.55rem; }
-body.game-page .speed { font-size: 0.5rem; }
+body.game-page .ctl { min-height: 2rem; padding: 0.3rem 0.5rem; font-size: 0.5rem; }
+body.game-page .speed { font-size: 0.48rem; }
+body.game-page .speed input[type="range"] { width: clamp(3.5rem, 5vw, 6rem); }
 body.game-page .palette-title { font-size: 0.7rem; }
 body.game-page .palette-title::before { font-size: 0.9rem; }
 
 @media (prefers-reduced-motion: reduce) {
   body.game-page .zoom-btn:active { transform: none; }
+}
+
+/* =============================================================================
+   Class tools (templates/classroom: tools, help_history, help_chat; body.teach-class).
+   Shares the teacher chrome, sub-panels, tables and buttons above; only its own pieces here.
+   Style only: same forms, fields, ids and URLs.
+   ========================================================================== */
+
+body.teach-class .teach-class__links { margin: 0; }
+body.teach-class .teach-class__meta { margin: 0; color: var(--dash-muted); }
+body.teach-class .teach-sub--announce h2::before { content: "✉" / ""; }
+body.teach-class .teach-sub--groups h2::before { content: "☺" / ""; }
+body.teach-class .teach-sub--history h2::before { content: "☰" / ""; }
+body.teach-class .teach-sub--chat h2::before { content: "✎" / ""; }
+body.teach-class .section-head { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+
+/* inputs: cream fields with pixel labels, like the activity and level editors */
+body.teach-class .teach-sub :is(input:not([type="hidden"]), select, textarea) {
+  padding: 0.5rem 0.7rem; color: var(--edit-field-ink); background: var(--edit-field);
+  border: 2px solid var(--edit-field-edge); border-radius: 4px; box-shadow: inset 3px 3px 0 rgb(30 20 64 / 0.16);
+  font-family: var(--arc-font-mono); font-size: 0.95rem;
+}
+body.teach-class .teach-sub :is(input, select, textarea):focus { outline: 3px solid var(--dash-yellow); outline-offset: 2px; }
+body.teach-class .teach-sub label:not(.sr-only) {
+  font-family: var(--arc-font-pixel); font-size: 0.6rem; text-transform: uppercase; color: var(--dash-text);
+}
+body.teach-class .ct-announce { max-width: none; gap: 0.7rem 1rem; }
+body.teach-class .ct-announce textarea { width: 100%; resize: vertical; }
+
+/* primary action (Send): yellow, darker bottom edge, presses down */
+body.teach-class .teach-main button.teach-primary {
+  display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1.3rem;
+  color: var(--dash-ink); background: var(--dash-yellow); border: 0; border-radius: 6px;
+  box-shadow: inset 0 -4px 0 var(--dash-yellow-edge), 3px 3px 0 #0b0618;
+}
+body.teach-class .teach-main button.teach-primary::before { content: "✉" / ""; font-family: var(--arc-font-body); font-size: 1rem; }
+body.teach-class .teach-main button.teach-primary:hover { background: #ffd666; }
+body.teach-class .teach-main button.small { padding: 0.45rem 0.7rem; font-size: 0.5rem; }
+
+/* recent announcements and groups: dark rows */
+body.teach-class .ct-list li { border-bottom: 2px solid var(--dash-divider); padding: 0.55rem 0; align-items: center; }
+body.teach-class .ct-group, body.teach-class .ct-new-group {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; margin: 0.5rem 0; padding: 0.55rem 0.75rem;
+  background: var(--dash-panel); border: 2px solid var(--dash-divider); border-radius: 4px;
+}
+body.teach-class .ct-new-group { border-style: dashed; border-color: var(--dash-border); }
+body.teach-class .ct-group form.inline, body.teach-class .ct-new-group { gap: 0.6rem; }
+body.teach-class .ct-group form.inline { display: inline-flex; align-items: center; gap: 0.6rem; }
+body.teach-class .teach-table form.inline { display: inline-flex; align-items: center; gap: 0.5rem; }
+body.teach-class .teach-table code {
+  padding: 0.1rem 0.4rem; color: var(--dash-yellow); background: var(--dash-input);
+  border: 2px solid var(--dash-divider); border-radius: 4px; font-family: var(--arc-font-mono);
+}
+body.teach-class .teach-table tbody tr:hover code, body.teach-class .teach-table tbody tr:focus-within code { color: var(--dash-yellow); }
+body.teach-class .teach-sub--groups .teach-table { min-width: 44rem; margin-top: 0.6rem; }
+body.teach-class .ct-filter { display: inline-flex; align-items: center; gap: 0.6rem; }
+
+/* chat: RPG dialog boxes; the speaker is named in text, the side and edge only repeat it */
+body.teach-class .ct-chat { max-width: 48rem; margin: 0; }
+body.teach-class .ct-chat li {
+  margin: 0.6rem 0; padding: 0.6rem 0.85rem; color: var(--dash-text); background: var(--dash-panel);
+  border: 2px solid var(--dash-divider); border-radius: 6px; box-shadow: 3px 3px 0 #0b0618;
+}
+body.teach-class .ct-chat li.from-teacher { margin-left: 3rem; border-color: var(--dash-yellow-edge); border-left-width: 6px; }
+body.teach-class .ct-chat li.from-student { margin-right: 3rem; border-color: var(--dash-border); border-left-width: 6px; }
+body.teach-class .ct-chat-who { font-family: var(--arc-font-pixel); font-size: 0.55rem; text-transform: uppercase; }
+body.teach-class .ct-chat li.from-teacher .ct-chat-who { color: var(--dash-yellow); }
+body.teach-class .ct-chat li.from-student .ct-chat-who { color: var(--dash-lavender); }
+body.teach-class .ct-chat p { margin: 0.4rem 0 0; line-height: 1.5; }
+
+@media (max-width: 860px) {
+  body.teach-class .ct-chat li.from-teacher { margin-left: 1rem; }
+  body.teach-class .ct-chat li.from-student { margin-right: 1rem; }
+  body.teach-class .ct-announce { grid-template-columns: 1fr; }
+  body.teach-class .ct-announce button { grid-column: 1; }
 }

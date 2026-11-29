@@ -128,18 +128,28 @@ workspace.onPaletteClick = (type) => {
 // --- play-area zoom: −/100%/+ buttons and Ctrl + wheel; remembered across levels ---
 const ZOOM_KEY = "classtracer:zoom";
 const ZOOM_STEP = 0.1;
+// The buttons may be missing (e.g. a server still serving a cached older play.html):
+// then only Ctrl + wheel zooms, and the rest of the game must keep working.
+const zoomOut = $("btn-zoom-out");
+const zoomIn = $("btn-zoom-in");
+const zoomReset = $("btn-zoom-reset");
+const zoomButtons = zoomOut && zoomIn && zoomReset;
 function applyZoom(value) {
   const z = workspace.setZoom(value);
-  const pct = `${Math.round(z * 100)}%`;
-  $("btn-zoom-reset").textContent = pct;
-  $("btn-zoom-reset").setAttribute("aria-label", `Zoom ${pct}, reset to 100%`);
-  $("btn-zoom-out").disabled = z <= ZOOM_MIN;
-  $("btn-zoom-in").disabled = z >= ZOOM_MAX;
+  if (zoomButtons) {
+    const pct = `${Math.round(z * 100)}%`;
+    zoomReset.textContent = pct;
+    zoomReset.setAttribute("aria-label", `Zoom ${pct}, reset to 100%`);
+    zoomOut.disabled = z <= ZOOM_MIN;
+    zoomIn.disabled = z >= ZOOM_MAX;
+  }
   try { localStorage.setItem(ZOOM_KEY, String(z)); } catch { /* private mode: just don't remember */ }
 }
-$("btn-zoom-out").addEventListener("click", () => applyZoom(workspace.zoom - ZOOM_STEP));
-$("btn-zoom-in").addEventListener("click", () => applyZoom(workspace.zoom + ZOOM_STEP));
-$("btn-zoom-reset").addEventListener("click", () => applyZoom(1));
+if (zoomButtons) {
+  zoomOut.addEventListener("click", () => applyZoom(workspace.zoom - ZOOM_STEP));
+  zoomIn.addEventListener("click", () => applyZoom(workspace.zoom + ZOOM_STEP));
+  zoomReset.addEventListener("click", () => applyZoom(1));
+}
 $("workspace").addEventListener("wheel", (e) => {
   if (!e.ctrlKey) return; // plain wheel keeps scrolling the canvas
   e.preventDefault(); // Ctrl + wheel zooms the play area, not the whole page

@@ -408,3 +408,18 @@ class ModeBuilderViewTests(BuilderViewTests):
         response = self.client.post(self.review_url, data)
         self.assertContains(response, "compares values")
         self.assertFalse(Level.objects.exists())
+
+
+class DiscardMessageTests(BuilderViewTests):
+    def test_discard_message_names_the_reason_and_the_limits(self):
+        with mock.patch.object(ai, "default_proposer", FakeAI(NOT_BLOCKS)):
+            response = self.client.post(self.describe_url, {"description": "x", "in1_type": "int"})
+        self.assertContains(response, "Reason:")
+        self.assertContains(response, "single letters of a text")
+
+    def test_retry_feedback_explains_the_text_limits(self):
+        fake = FakeAI("w = CT_INPUT_1.pop(0)\nCT_OUTPUT_1.append(w[0])\n", DOUBLE)
+        result = services.propose("first letter", [InputRange(TEXT, 1, 5, 3)], proposer=fake)
+        self.assertEqual(len(fake.prompts), 2)
+        self.assertIn("no text[i]", fake.prompts[1])
+        self.assertTrue(result.ok)

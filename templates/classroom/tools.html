@@ -2,100 +2,104 @@
 {% load static %}
 {% block title %}Class tools · {{ activity.title }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/classroom.css' %}">{% endblock %}
+{% block body_class %}teach-class{% endblock %}
 {% block content %}
-<p><a href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a></p>
-<h1>Class tools</h1>
-<p><a href="{% url 'classroom:help_history' activity.pk %}">Help chat history →</a></p>
+{# Teacher chrome + sub-panels (static/css/arcade.css, "Class tools"). Styling only. #}
+{% include "teach/_chrome_top.html" with kicker=activity.title title="Class tools" %}
+      <p class="teach-class__links"><a class="button secondary" href="{% url 'classroom:help_history' activity.pk %}">Help chat history →</a></p>
 
-<section class="card" aria-labelledby="announce-title">
-  <h2 id="announce-title">Announcement</h2>
-  <p class="muted small">Shows up live in the banner on your students' game screen.</p>
-  <form method="post" action="{% url 'classroom:announce' activity.pk %}" class="ct-announce">
-    {% csrf_token %}
-    <label for="announce-body">Message</label>
-    <textarea id="announce-body" name="body" rows="2" maxlength="{{ max_announcement }}" required></textarea>
-    <label for="announce-group">To</label>
-    <select id="announce-group" name="group">
-      <option value="">Whole class</option>
-      {% for g in groups %}<option value="{{ g.group.pk }}">{{ g.group.name }} ({{ g.size }})</option>{% endfor %}
-    </select>
-    <button type="submit">Send</button>
-  </form>
-  {% if announcements %}
-  <h3>Recent</h3>
-  <ul class="ct-list">
-    {% for a in announcements %}
-    <li>
-      <span class="muted small">{{ a.created_at|date:"M j, H:i" }} · {{ a.audience }}</span>
-      <span>{{ a.body }}</span>
-      <form method="post" action="{% url 'classroom:announcement_delete' activity.pk a.pk %}" class="inline">
-        {% csrf_token %}<button type="submit" class="secondary small">Remove</button>
-      </form>
-    </li>
-    {% endfor %}
-  </ul>
-  {% endif %}
-</section>
+      <section class="card teach-sub teach-sub--announce" aria-labelledby="announce-title">
+        <h2 id="announce-title">Announcement</h2>
+        <p class="muted small">Shows up live in the banner on your students' game screen.</p>
+        <form method="post" action="{% url 'classroom:announce' activity.pk %}" class="ct-announce">
+          {% csrf_token %}
+          <label for="announce-body">Message</label>
+          <textarea id="announce-body" name="body" rows="2" maxlength="{{ max_announcement }}" required></textarea>
+          <label for="announce-group">To</label>
+          <select id="announce-group" name="group">
+            <option value="">Whole class</option>
+            {% for g in groups %}<option value="{{ g.group.pk }}">{{ g.group.name }} ({{ g.size }})</option>{% endfor %}
+          </select>
+          <button type="submit" class="teach-primary">Send</button>
+        </form>
+        {% if announcements %}
+        <h3>Recent</h3>
+        <ul class="ct-list">
+          {% for a in announcements %}
+          <li>
+            <span class="muted small">{{ a.created_at|date:"M j, H:i" }} · {{ a.audience }}</span>
+            <span>{{ a.body }}</span>
+            <form method="post" action="{% url 'classroom:announcement_delete' activity.pk a.pk %}" class="inline">
+              {% csrf_token %}<button type="submit" class="secondary small">Remove</button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </section>
 
-<section class="card" aria-labelledby="groups-title">
-  <div class="section-head">
-    <h2 id="groups-title">Groups</h2>
-    <form method="post" action="{% url 'classroom:suggest' activity.pk %}" {% if groups %}onsubmit="return confirm('Replace the current groups with new suggestions?');"{% endif %}>
-      {% csrf_token %}<button type="submit" class="secondary">Suggest groups by difficulty</button>
-    </form>
-  </div>
-  <p class="muted small">Suggestions come from each student's progress: the concept they fail most often
-    (at least {{ min_attempts }} runs, half or more failed) and their most common error. They're only a start: rename groups and move students as you like.</p>
-
-  {% for g in groups %}
-  <div class="ct-group">
-    <form method="post" action="{% url 'classroom:group_rename' activity.pk g.group.pk %}" class="inline">
-      {% csrf_token %}
-      <label class="sr-only" for="group-name-{{ g.group.pk }}">Group name</label>
-      <input id="group-name-{{ g.group.pk }}" name="name" value="{{ g.group.name }}" maxlength="{{ max_group_name }}" required>
-      <button type="submit" class="secondary small">Rename</button>
-    </form>
-    <span class="muted small">{{ g.size }} student{{ g.size|pluralize }}</span>
-    <form method="post" action="{% url 'classroom:group_delete' activity.pk g.group.pk %}" class="inline" onsubmit="return confirm('Delete this group? Its students become ungrouped.');">
-      {% csrf_token %}<button type="submit" class="secondary small">Delete</button>
-    </form>
-  </div>
-  {% empty %}
-  <p class="muted">No groups yet.</p>
-  {% endfor %}
-
-  <form method="post" action="{% url 'classroom:group_create' activity.pk %}" class="ct-new-group">
-    {% csrf_token %}
-    <label for="new-group">New group</label>
-    <input id="new-group" name="name" maxlength="{{ max_group_name }}" required>
-    <button type="submit" class="secondary">Add</button>
-  </form>
-
-  <table class="table">
-    <thead><tr><th>Student</th><th>Stuck on</th><th>Most common error</th><th>Group</th></tr></thead>
-    <tbody>
-    {% for row in rows %}
-      <tr>
-        <td>{{ row.student.get_full_name|default:row.student.username }}</td>
-        <td>{% if row.stuck %}{{ row.stuck }} <span class="muted small">({{ row.failure_rate }}% failed)</span>{% else %}<span class="muted">–</span>{% endif %}</td>
-        <td>{% if row.top_error %}<code>{{ row.top_error }}</code>{% else %}<span class="muted">–</span>{% endif %}</td>
-        <td>
-          <form method="post" action="{% url 'classroom:member_move' activity.pk %}" class="inline">
-            {% csrf_token %}
-            <input type="hidden" name="student" value="{{ row.student.pk }}">
-            <label class="sr-only" for="move-{{ row.student.pk }}">Group for {{ row.student.username }}</label>
-            <select id="move-{{ row.student.pk }}" name="group">
-              <option value="" {% if not row.group_id %}selected{% endif %}>No group</option>
-              {% for g in groups %}<option value="{{ g.group.pk }}" {% if g.group.pk == row.group_id %}selected{% endif %}>{{ g.group.name }}</option>{% endfor %}
-            </select>
-            <button type="submit" class="secondary small">Move</button>
+      <section class="card teach-sub teach-sub--groups" aria-labelledby="groups-title">
+        <div class="section-head">
+          <h2 id="groups-title">Groups</h2>
+          <form method="post" action="{% url 'classroom:suggest' activity.pk %}" {% if groups %}onsubmit="return confirm('Replace the current groups with new suggestions?');"{% endif %}>
+            {% csrf_token %}<button type="submit" class="secondary">Suggest groups by difficulty</button>
           </form>
-        </td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="4" class="muted">No students yet.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</section>
+        </div>
+        <p class="muted small">Suggestions come from each student's progress: the concept they fail most often
+          (at least {{ min_attempts }} runs, half or more failed) and their most common error. They're only a start: rename groups and move students as you like.</p>
+
+        {% for g in groups %}
+        <div class="ct-group">
+          <form method="post" action="{% url 'classroom:group_rename' activity.pk g.group.pk %}" class="inline">
+            {% csrf_token %}
+            <label class="sr-only" for="group-name-{{ g.group.pk }}">Group name</label>
+            <input id="group-name-{{ g.group.pk }}" name="name" value="{{ g.group.name }}" maxlength="{{ max_group_name }}" required>
+            <button type="submit" class="secondary small">Rename</button>
+          </form>
+          <span class="muted small">{{ g.size }} student{{ g.size|pluralize }}</span>
+          <form method="post" action="{% url 'classroom:group_delete' activity.pk g.group.pk %}" class="inline" onsubmit="return confirm('Delete this group? Its students become ungrouped.');">
+            {% csrf_token %}<button type="submit" class="secondary small">Delete</button>
+          </form>
+        </div>
+        {% empty %}
+        <p class="muted">No groups yet.</p>
+        {% endfor %}
+
+        <form method="post" action="{% url 'classroom:group_create' activity.pk %}" class="ct-new-group">
+          {% csrf_token %}
+          <label for="new-group">New group</label>
+          <input id="new-group" name="name" maxlength="{{ max_group_name }}" required>
+          <button type="submit" class="secondary">Add</button>
+        </form>
+
+        <div class="teach-table-wrap">
+          <table class="table teach-table">
+            <thead><tr><th>Student</th><th>Stuck on</th><th>Most common error</th><th>Group</th></tr></thead>
+            <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>{{ row.student.get_full_name|default:row.student.username }}</td>
+                <td>{% if row.stuck %}{{ row.stuck }} <span class="muted small">({{ row.failure_rate }}% failed)</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+                <td>{% if row.top_error %}<code>{{ row.top_error }}</code>{% else %}<span class="muted">–</span>{% endif %}</td>
+                <td>
+                  <form method="post" action="{% url 'classroom:member_move' activity.pk %}" class="inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="student" value="{{ row.student.pk }}">
+                    <label class="sr-only" for="move-{{ row.student.pk }}">Group for {{ row.student.username }}</label>
+                    <select id="move-{{ row.student.pk }}" name="group">
+                      <option value="" {% if not row.group_id %}selected{% endif %}>No group</option>
+                      {% for g in groups %}<option value="{{ g.group.pk }}" {% if g.group.pk == row.group_id %}selected{% endif %}>{{ g.group.name }}</option>{% endfor %}
+                    </select>
+                    <button type="submit" class="secondary small">Move</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="muted">No students yet.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+{% include "teach/_chrome_bottom.html" %}
 {% endblock %}

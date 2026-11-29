@@ -3,6 +3,7 @@
 // State machine (one state at a time, advanced every animation frame):
 //   idle ──(timer)──▶ walking ──(arrived)──▶ idle          walks along the bottom border, over blocks too
 //   idle/walking ──say()──▶ reacting ──▶ idle             a little hop when he talks
+//   any but a kick ──drag him──▶ held ──(let go)──▶ falling ──▶ idle   dropped back on the bottom border
 //   kick(id): going_to_bottom ─▶ climbing ─▶ kicking ─▶ returning ─▶ walking ─▶ idle
 //     going_to_bottom walk to the bottom corner of the nearest side edge
 //     climbing       step out sideways and climb UP the OUTSIDE to the block's height
@@ -10,9 +11,11 @@
 //     returning      climb back down, step inside, walk off to a free bottom spot
 //
 // He lives in an overlay layer (.dume-layer) above the playfield, its blocks and its frame.
-// The layer ignores the pointer, so blocks under him can still be dragged and clicked. The
-// only exception is DUM-E himself during a kick (click him to skip), and even then not while
-// a block is being dragged.
+// The layer ignores the pointer, so blocks under him can still be dragged and clicked. Only
+// his own sprite takes the pointer (never while a block is being dragged):
+//   click: show/hide his speech bubble (during a kick: skip the kick)
+//   drag:  pick him up and move him; let go and he drops to the bottom border
+// Keyboard: he is focusable; Enter/Space = click, Left/Right arrows walk him along the border.
 //
 // Coordinates are relative to the playfield (x/y = middle of his feet). They are rescaled
 // when the playfield resizes. Sprite pixels are a whole number of device pixels, also when
@@ -94,13 +97,16 @@ export class Dume {
     this.onMissionEnd = onMissionEnd || (() => {});
 
     this.el = el("div", "dume");
-    this.el.title = "DUM-E (click to skip)";
+    this.el.tabIndex = 0;
+    this.el.setAttribute("role", "button");
     this.canvas = el("canvas", "dume-sprite");
     this.canvas.width = SW;
     this.canvas.height = SH;
     this.ctx = this.canvas.getContext("2d");
     this.el.append(this.canvas);
-    this.el.addEventListener("click", () => this.skip());
+    this.grab = null; // the pointer that picked him up
+    this.bindPointer();
+    this.el.addEventListener("keydown", (e) => this.onKey(e));
 
     this.bubble = el("div", "dume-bubble");
     this.bubble.setAttribute("role", "status");
@@ -135,6 +141,7 @@ export class Dume {
     this.walked = 0; // distance walked, drives the leg animation
     this.clock = 0;
     this.enter("idle", { wait: 1.5 });
+    this.updateTitle();
 
     let last = performance.now();
     const loop = (now) => {
@@ -195,7 +202,8 @@ export class Dume {
     clearInterval(this.typer);
     clearTimeout(this.fadeTimer);
     this.bubble.dataset.mood = mood;
-    this.bubble.classList.remove("faded");
+    this.bubble.classList.remove("faded", "is-hidden"); // a new message always shows
+    this.updateTitle();
     this.text.textContent = "";
     let i = 0;
     this.typer = setInterval(() => {
@@ -224,7 +232,9 @@ export class Dume {
     const side = this.x < this.size().w / 2 ? -1 : 1;
     this.mission = { blockId, side, kicked: false };
     this.mood = "worried";
+    this.dropGrab();
     this.el.classList.add("on-mission");
+    this.updateTitle();
     this.workspace.blockElement(blockId)?.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (reducedMotion()) return this.skip();
     this.enter("going_to_bottom");
@@ -239,6 +249,104 @@ export class Dume {
     this.y = spot.y;
     this.endMission();
     this.enter("idle", { wait: 2 });
+  }
+
+  // --- clicking and dragging him --------------------------------------------
+
+  // Pointer events (not HTML drag & drop), so he never mixes with block drags.
+  bindPointer() {
+    this.el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault(); // no text selection while dragging him
+      const a = this.area.getBoundingClientRect();
+      this.grab = {
+        id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false,
+        dx: e.clientX - a.left - this.x, dy: e.clientY - a.top - this.y, // where on him he was grabbed
+      };
+      this.el.setPointerCapture(e.pointerId);
+    });
+    this.el.addEventListener("pointermove", (e) => {
+      const g = this.grab;
+      if (!g || e.pointerId !== g.id || this.mission) return; // during a kick he can only be clicked
+      if (!g.moved) {
+        if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 5) return; // still a click
+        g.moved = true;
+        this.el.classList.add("held");
+        this.enter("held");
+      }
+      const a = this.area.getBoundingClientRect();
+      const { w, h } = this.size();
+      const x = clamp(e.clientX - a.left - g.dx, W / 2, Math.max(W / 2, w - W / 2));
+      if (Math.abs(x - this.x) > 0.5) this.facing = Math.sign(x - this.x);
+      this.x = x;
+      this.y = clamp(e.clientY - a.top - g.dy, H, h);
+    });
+    const release = (e) => {
+      const g = this.grab;
+      if (!g || e.pointerId !== g.id) return;
+      this.dropGrab();
+      if (!g.moved && e.type === "pointerup") this.onClick();
+    };
+    this.el.addEventListener("pointerup", release);
+    this.el.addEventListener("pointercancel", release);
+  }
+
+  // Forget the grabbing pointer; if he was being carried, let him fall.
+  dropGrab() {
+    if (this.grab && this.el.hasPointerCapture?.(this.grab.id)) this.el.releasePointerCapture(this.grab.id);
+    this.grab = null;
+    this.el.classList.remove("held");
+    if (this.state === "held") this.letGo();
+  }
+
+  // Let go: fall back onto the bottom border and stay there a while before wandering again.
+  letGo() {
+    if (reducedMotion()) {
+      this.y = this.size().h;
+      this.enter("idle", { wait: 12 });
+    } else {
+      this.enter("falling", { vy: 0 });
+    }
+  }
+
+  onClick() {
+    if (this.mission) return this.skip();
+    this.toggleBubble();
+  }
+
+  // Show or hide his speech bubble. The next say() shows it again.
+  toggleBubble() {
+    const hidden = this.bubble.classList.toggle("is-hidden");
+    if (!hidden) {
+      this.bubble.classList.remove("faded");
+      clearTimeout(this.fadeTimer);
+      if (!this.talking) this.fadeTimer = setTimeout(() => this.bubble.classList.add("faded"), 9000);
+    }
+    this.updateTitle();
+  }
+
+  onKey(e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      this.onClick();
+    } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !this.mission && this.state !== "held") {
+      e.preventDefault();
+      const dir = e.key === "ArrowLeft" ? -1 : 1;
+      const { w, h } = this.size();
+      this.facing = dir;
+      this.x = clamp(this.x + dir * 24, W / 2, Math.max(W / 2, w - W / 2));
+      this.y = h;
+      this.enter("idle", { wait: 12 });
+    }
+  }
+
+  updateTitle() {
+    const hidden = this.bubble?.classList.contains("is-hidden");
+    const label = this.mission
+      ? "DUM-E: click to skip the kick"
+      : `DUM-E: click to ${hidden ? "show" : "hide"} his message, drag to move him`;
+    this.el.title = label;
+    this.el.setAttribute("aria-label", label);
   }
 
   // --- state machine -------------------------------------------------------
@@ -274,6 +382,13 @@ export class Dume {
         break;
       case "reacting":
         if (this.t > 0.6) this.enter("idle", { wait: 2.5 });
+        break;
+      case "held":
+        break; // the pointer moves him (bindPointer)
+      case "falling":
+        this.data.vy += 1800 * dt; // px/s^2: a quick arcade drop
+        this.y = Math.min(h, this.y + this.data.vy * dt);
+        if (this.y >= h) this.enter("idle", { wait: 12 }); // stays where he was put for a while
         break;
       case "going_to_bottom":
         if (this.moveTo(this.edge("inside"), SPEED.rush, dt)) this.enter("climbing", { phase: "out" });
@@ -319,6 +434,7 @@ export class Dume {
   endMission() {
     this.mission = null;
     this.el.classList.remove("on-mission");
+    this.updateTitle();
     this.onMissionEnd();
   }
 
@@ -403,6 +519,8 @@ export class Dume {
       const alt = moving ? Math.floor(this.clock * 6) % 2 : 0;
       return { legs: "climb", arms: alt ? "climbB" : "climbA" };
     }
+    if (s === "held") return { legs: "walkB", arms: "wave" }; // dangling
+    if (s === "falling") return { legs: "stand", arms: "wave" };
     if (s === "kicking") return { legs: this.t < 0.3 ? "windup" : "kick", arms: "climbA" };
     if (s === "reacting") return { legs: "stand", arms: this.mood === "happy" ? "wave" : "down" };
     return { legs: "stand", arms: "down" };

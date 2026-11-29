@@ -109,7 +109,10 @@ def _feedback(reason: str) -> str:
         f"The previous solution_py was rejected: {reason}. "
         "Use only: variables (x = ...), CT_INPUT_n.pop(0), len(CT_INPUT_n) > 0, "
         "CT_OUTPUT_n.append(...), if/else, while, for _ in range(n), + - * // %, "
-        "comparisons, and/or/not, numbers and strings. No functions, lists, print, break or imports."
+        "comparisons, and/or/not, numbers and strings. No functions, lists, print, break or imports. "
+        "len() works only as len(CT_INPUT_n) > 0. A text can only be read, compared, joined with + and written: "
+        "no text[i], slices, len(text) or text methods. If the task can't be done within these rules, "
+        "solve the closest task that can."
     )
 
 

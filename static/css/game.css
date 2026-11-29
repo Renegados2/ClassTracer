@@ -130,11 +130,14 @@ body.game-page .messages { display: none; }
 /* --- DUM-E (see dume.js) ------------------------------------------------
    An overlay layer over the playfield: above blocks, belts and the frame (and the palette
    when he climbs down the outside border), below the help dock and flying blocks (z 50).
-   It never takes the pointer, so blocks under him stay draggable; only DUM-E himself does
-   during a kick (click to skip), and not while a block is being dragged. */
+   The layer never takes the pointer, so blocks under it stay draggable; only DUM-E's own
+   sprite does (click: show/hide his message, or skip a kick; drag: move him), and not
+   while a block is being dragged. */
 .dume-layer { position: absolute; inset: 0; z-index: 40; pointer-events: none; overflow: visible; }
-.dume { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
-.dume.on-mission { pointer-events: auto; cursor: pointer; }
+.dume { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: grab; touch-action: none; will-change: transform; }
+.dume.held { cursor: grabbing; }
+.dume.on-mission { cursor: pointer; }
+.dume-bubble.is-hidden { visibility: hidden; }
 .dume-layer.dragging .dume { pointer-events: none; }
 .dume-sprite { display: block; width: 48px; height: 57px; image-rendering: pixelated; image-rendering: crisp-edges; }
 .dume-bubble {

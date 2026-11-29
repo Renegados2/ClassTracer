@@ -2,23 +2,30 @@
 {% load static %}
 {% block title %}Help chat · {{ help_request.student.username }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/classroom.css' %}">{% endblock %}
+{% block body_class %}teach-class{% endblock %}
 {% block content %}
-<p><a href="{% url 'classroom:help_history' activity.pk %}">← Help chat history</a></p>
-<h1>{{ help_request.student.get_full_name|default:help_request.student.username }} · {{ help_request.level.name }}</h1>
-<p class="muted small">
-  Asked {{ help_request.created_at|date:"M j, Y H:i" }} · {{ help_request.get_status_display }}
-  {% if help_request.resolved_at %}· closed {{ help_request.resolved_at|date:"M j, H:i" }}{% endif %}
-</p>
+{% url 'classroom:help_history' activity.pk as history_url %}
+{% with who=help_request.student.get_full_name|default:help_request.student.username %}
+{% include "teach/_chrome_top.html" with kicker=help_request.level.name title=who back_url=history_url back_label="Help chat history" %}
+{% endwith %}
+      <p class="muted small teach-class__meta">
+        Asked {{ help_request.created_at|date:"M j, Y H:i" }} · {{ help_request.get_status_display }}
+        {% if help_request.resolved_at %}· closed {{ help_request.resolved_at|date:"M j, H:i" }}{% endif %}
+      </p>
 
-<ol class="ct-chat" aria-label="Messages">
-  {% for m in chat %}
-  <li class="{% if m.author_id == help_request.student_id %}from-student{% else %}from-teacher{% endif %}">
-    <span class="ct-chat-who">{% if m.author_id == help_request.student_id %}Student{% else %}Teacher{% endif %} · {{ m.author.get_full_name|default:m.author.username }}</span>
-    <span class="muted small">{{ m.created_at|date:"H:i" }}</span>
-    <p>{{ m.body|linebreaksbr }}</p>
-  </li>
-  {% empty %}
-  <li class="muted">No messages in this chat.</li>
-  {% endfor %}
-</ol>
+      <section class="card teach-sub teach-sub--chat" aria-labelledby="chat-title">
+        <h2 id="chat-title">Messages</h2>
+        <ol class="ct-chat" aria-label="Messages">
+          {% for m in chat %}
+          <li class="{% if m.author_id == help_request.student_id %}from-student{% else %}from-teacher{% endif %}">
+            <span class="ct-chat-who">{% if m.author_id == help_request.student_id %}Student{% else %}Teacher{% endif %} · {{ m.author.get_full_name|default:m.author.username }}</span>
+            <span class="muted small">{{ m.created_at|date:"H:i" }}</span>
+            <p>{{ m.body|linebreaksbr }}</p>
+          </li>
+          {% empty %}
+          <li class="muted">No messages in this chat.</li>
+          {% endfor %}
+        </ol>
+      </section>
+{% include "teach/_chrome_bottom.html" %}
 {% endblock %}

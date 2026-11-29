@@ -35,7 +35,10 @@ BUILDABLE = ("default", "predict_output", "fix_bug", "fill_condition", "convert_
 # Added to the AI prompt so the solution has what the mode needs (it's still only a solution).
 PROMPT_HINTS = {
     "fix_bug": "Use at least one comparison (if or while) or one arithmetic operation.",
-    "fill_condition": "Use at least one `if` whose condition compares a variable with a number, e.g. `if v > 0:`.",
+    "fill_condition": (
+        "Use at least one `if` whose condition compares a variable with a number, e.g. `if v > 0:`, "
+        "and whose result changes what is written (not the same action in both branches)."
+    ),
     "convert_construct": "Use a `while` loop (e.g. `while len(CT_INPUT_1) > 0:`), not `for`.",
 }
 

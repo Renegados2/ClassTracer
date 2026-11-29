@@ -3,7 +3,7 @@
 {% block body_class %}teach-level teach-build{% endblock %}
 {% block content %}
 {# Same layout as the level editor (static/css/arcade.css, "Teacher level editor" + "Level builder"). #}
-{% include "level_builder/_chrome_top.html" with kicker=activity.title title="Draft a level" %}
+{% include "teach/_chrome_top.html" with kicker=activity.title title="Draft a level" %}
       <p class="muted teach-level__tip">✦ Describe the task. The AI proposes a solution; ClassTracer runs it to show you real examples. Nothing is saved until you approve.</p>
 
       <form method="post" class="level-form" id="build-form" novalidate>{% csrf_token %}
@@ -26,5 +26,5 @@
           <button type="submit" form="build-form" class="teach-save teach-save--ai">Draft with AI</button>
         </div>
       </div>
-{% include "level_builder/_chrome_bottom.html" %}
+{% include "teach/_chrome_bottom.html" %}
 {% endblock %}

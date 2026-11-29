@@ -26,7 +26,7 @@ playfield, explains each run, and kicks the failing block out of the program on 
 | **Diagnosis** | A run, classified: `error_type` (`ErrorType`), `failing_block_id`, `step`, `concepts` (`Concept`), `details`. Built deterministically from the engine result (`error_type_for()`), never by AI (`contracts/diagnosis.py`). |
 | **ErrorType / Concept** | Shared enums. ErrorType = the 6 agreed kinds plus one per engine error. Concept = SEQUENCE, LOOP, CONDITIONAL, OPERATOR, VARIABLE. `BLOCK_CONCEPTS` maps each block type (`contracts/diagnosis.py`). |
 | **StudentProfile** | Per-student learning stats under a pseudonymous UUID: `ConceptStats` (attempts/successes/error counts) and `LevelStats` (attempts/time/hints_used). Fields only so far; kept `STUDENT_PROFILE_RETENTION_DAYS` (`contracts/models.py`). Not the `/accounts/profile/` page, which reads `LevelProgress`. |
-| **DUM-E** | Tutor sprite (`static/js/game/dume.js`), a state machine: idle/walking/reacting/going_to_edge/climbing/kicking/returning. He lives in a click-through overlay above the playfield (`pointer-events: none`), so blocks under him stay draggable. His words are rule-based today (`apps/tutor/summaries.py`). |
+| **DUM-E** | Tutor sprite (`static/js/game/dume.js`), a state machine: idle/walking/reacting/held/falling/going_to_edge/climbing/kicking/returning. He lives in a click-through overlay above the playfield (`pointer-events: none`), so blocks under him stay draggable. Only his sprite takes the pointer: click toggles his message (or skips a kick), drag moves him and he drops back to the bottom border. His words are rule-based today (`apps/tutor/summaries.py`). |
 
 ## 3. Stack and structure
 
