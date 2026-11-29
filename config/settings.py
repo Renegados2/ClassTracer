@@ -188,3 +188,18 @@ if HELP_REALTIME == "channels":
         if _channel_redis
         else {"BACKEND": "channels.layers.InMemoryChannelLayer"}
     }
+
+
+# >>> contracts: shared contracts + AI settings (owner: contracts branch) >>>
+# Append-only block. AI is optional: with AI_ENABLED=False (default) every AI feature
+# returns its deterministic fallback (apps/tutor/ai_service.py). AI never grades.
+
+INSTALLED_APPS.append("contracts")  # StudentProfile, ConceptStats, LevelStats
+
+AI_ENABLED = env_bool("AI_ENABLED", False)
+AI_MODEL_FAST = os.getenv("AI_MODEL_FAST", "")  # hints, short phrasing
+AI_MODEL_SMART = os.getenv("AI_MODEL_SMART", "")  # teacher summaries, level proposals
+AI_TIMEOUT = max(1.0, float(os.getenv("AI_TIMEOUT", "10")))  # seconds per AI call
+AI_RATE_LIMIT = max(0, int(os.getenv("AI_RATE_LIMIT", "10")))  # AI calls per student per minute; 0 = none
+STUDENT_PROFILE_RETENTION_DAYS = max(1, int(os.getenv("STUDENT_PROFILE_RETENTION_DAYS", "365")))
+# <<< contracts <<<
