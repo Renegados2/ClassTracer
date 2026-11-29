@@ -6,7 +6,7 @@ import { Player } from "./player.js";
 import { syncIds } from "./program.js";
 import { Scene } from "./scene.js";
 import { Tapes } from "./tapes.js";
-import { Workspace } from "./workspace.js";
+import { Workspace, ZOOM_MAX, ZOOM_MIN } from "./workspace.js";
 import { initHelp } from "../help/student.js";
 import { createLadder } from "../help/ladder.js"; // help_ladder
 import { createPractice } from "./practice.js";
@@ -124,6 +124,30 @@ const workspace = new Workspace({
 workspace.onPaletteClick = (type) => {
   if (mode === "code") codeView.insert(level.snippets[type]);
 };
+
+// --- play-area zoom: −/100%/+ buttons and Ctrl + wheel; remembered across levels ---
+const ZOOM_KEY = "classtracer:zoom";
+const ZOOM_STEP = 0.1;
+function applyZoom(value) {
+  const z = workspace.setZoom(value);
+  const pct = `${Math.round(z * 100)}%`;
+  $("btn-zoom-reset").textContent = pct;
+  $("btn-zoom-reset").setAttribute("aria-label", `Zoom ${pct}, reset to 100%`);
+  $("btn-zoom-out").disabled = z <= ZOOM_MIN;
+  $("btn-zoom-in").disabled = z >= ZOOM_MAX;
+  try { localStorage.setItem(ZOOM_KEY, String(z)); } catch { /* private mode: just don't remember */ }
+}
+$("btn-zoom-out").addEventListener("click", () => applyZoom(workspace.zoom - ZOOM_STEP));
+$("btn-zoom-in").addEventListener("click", () => applyZoom(workspace.zoom + ZOOM_STEP));
+$("btn-zoom-reset").addEventListener("click", () => applyZoom(1));
+$("workspace").addEventListener("wheel", (e) => {
+  if (!e.ctrlKey) return; // plain wheel keeps scrolling the canvas
+  e.preventDefault(); // Ctrl + wheel zooms the play area, not the whole page
+  applyZoom(workspace.zoom + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
+}, { passive: false });
+let savedZoom = 1;
+try { savedZoom = Number(localStorage.getItem(ZOOM_KEY)) || 1; } catch { /* storage blocked */ }
+applyZoom(savedZoom);
 
 const dume = new Dume({ area: playArea, workspace, onKick: kickBlock, onMissionEnd: () => updateButtons() });
 

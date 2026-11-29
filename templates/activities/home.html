@@ -1,22 +1,42 @@
 {% extends "base.html" %}
 {% block title %}My activities · ClassTracer{% endblock %}
+{% block body_class %}student-home{% endblock %}
 {% block content %}
-<h1>My activities</h1>
-{% if user.is_student %}
-<form method="post" action="{% url 'activities:join' %}" class="card join">{% csrf_token %}
-  <label for="code">Join an activity</label>
-  <input id="code" name="code" placeholder="Join code, e.g. K7Q2MX" maxlength="16" autocomplete="off" required>
-  <button type="submit">Join</button>
-</form>
-{% endif %}
-<ul class="activity-list">
-  {% for activity in activities %}
-    <li class="card">
-      <a href="{% url 'activities:detail' activity.pk %}"><strong>{{ activity.title }}</strong></a>
-      {% if user.is_teacher or user.is_superuser %}<span class="code">Join code: {{ activity.join_code }}</span>{% else %}<span class="muted">by {{ activity.owner.get_full_name|default:activity.owner.username }}</span>{% endif %}
-    </li>
-  {% empty %}
-    <li class="muted">{% if user.is_student %}You haven't joined an activity yet. Enter the code your teacher gave you.{% else %}No activities yet. Create one in <a href="{% url 'admin:activities_activity_add' %}">Authoring</a>.{% endif %}</li>
-  {% endfor %}
-</ul>
+{# Layout wrappers for the arcade look (static/css/arcade.css, "Student activities"). Styling only. #}
+<div class="teach-sky" aria-hidden="true">
+  <span class="teach-sky__cloud teach-sky__cloud--1"></span><span class="teach-sky__cloud teach-sky__cloud--2"></span>
+  <span class="teach-sky__cloud teach-sky__cloud--3"></span>
+  <span class="teach-sky__star"></span><span class="teach-sky__star"></span><span class="teach-sky__star"></span>
+  <span class="teach-sky__star"></span><span class="teach-sky__star"></span>
+</div>
+<div class="teach-dash">
+  <nav class="teach-side" aria-label="Student pages">
+    <a class="teach-side__btn is-active" href="{% url 'activities:home' %}" aria-current="page"><span class="teach-side__icon" aria-hidden="true">★</span>My activities</a>
+    {% if user.is_student %}<a class="teach-side__btn" href="{% url 'accounts:profile' %}"><span class="teach-side__icon" aria-hidden="true">▮</span>My progress</a>{% endif %}
+    <div class="teach-side__art" aria-hidden="true"></div>{# decorative trophy slot: no sprite yet #}
+  </nav>
+
+  <div class="teach-main">
+    <section class="teach-panel student-panel" aria-labelledby="student-home-title">
+      <h1 id="student-home-title" class="teach-panel__title student-panel__title">My activities</h1>
+      {% if user.is_student %}
+      <form method="post" action="{% url 'activities:join' %}" class="card join">{% csrf_token %}
+        <label for="code">Join an activity</label>
+        <input id="code" name="code" placeholder="Join code, e.g. K7Q2MX" maxlength="16" autocomplete="off" required>
+        <button type="submit">Join</button>
+      </form>
+      {% endif %}
+      <ul class="activity-list">
+        {% for activity in activities %}
+          <li class="card">
+            <a href="{% url 'activities:detail' activity.pk %}"><strong>{{ activity.title }}</strong></a>
+            {% if user.is_teacher or user.is_superuser %}<span class="code">Join code: {{ activity.join_code }}</span>{% else %}<span class="muted">by {{ activity.owner.get_full_name|default:activity.owner.username }}</span>{% endif %}
+          </li>
+        {% empty %}
+          <li class="muted">{% if user.is_student %}You haven't joined an activity yet. Enter the code your teacher gave you.{% else %}No activities yet. Create one in <a href="{% url 'admin:activities_activity_add' %}">Authoring</a>.{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
 {% endblock %}

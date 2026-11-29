@@ -21,13 +21,13 @@ def _own_activity(request, pk) -> Activity:
     return get_object_or_404(Activity, pk=pk, owner=request.user)
 
 
-def _render_review(request, activity, form, draft, notice=None):
+def _render_review(request, activity, form, draft, notice=None, preview=None):
     derived = set(draft.derived_blocks) if draft else set()
     blocks = [{"type": t, "label": spec.label, "derived": t in derived} for t, spec in B.BLOCKS.items()]
     return render(
         request,
         "level_builder/review.html",
-        {"activity": activity, "form": form, "draft": draft, "blocks": blocks, "notice": notice},
+        {"activity": activity, "form": form, "draft": draft, "blocks": blocks, "notice": notice, "preview": preview},
     )
 
 
@@ -38,18 +38,22 @@ def describe(request, activity_pk):
     form = DescribeForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:
-            result = services.propose(form.cleaned_data["description"], form.ranges)
+            result = services.propose(form.cleaned_data["description"], form.ranges, mode=form.cleaned_data["mode"] or "default")
         except (ai.AIUnavailable, ai.AIFailed) as exc:
             form.add_error(None, str(exc))
         else:
             if result.ok:
                 proposal = result.proposal
+                mode = form.cleaned_data["mode"] or "default"
                 review = ReviewForm(
-                    initial={"name": proposal.name, "description": proposal.description, "solution_py": proposal.solution_py},
+                    initial={"name": proposal.name, "description": proposal.description, "solution_py": proposal.solution_py, "mode": mode},
                     ranges=result.ranges,
                 )
                 draft = services.evaluate(proposal.solution_py, result.ranges, review.initial["seed"])
-                return _render_review(request, activity, review, draft, notice="Draft from the AI. Check the examples before approving.")
+                preview = services.preview_mode(mode, proposal.name, proposal.description, draft, [])
+                return _render_review(
+                    request, activity, review, draft, notice="Draft from the AI. Check the examples before approving.", preview=preview
+                )
             form.add_error(
                 None,
                 "The AI's solution couldn't be turned into blocks (tried twice), so it was discarded. "
@@ -76,22 +80,27 @@ def review(request, activity_pk):
     draft = services.evaluate(form.cleaned_data["solution_py"], form.ranges, form.cleaned_data["seed"])
     if draft.conversion_error:
         form.add_error("solution_py", draft.conversion_error)
+    data = form.cleaned_data
+    data["mode"] = data.get("mode") or "default"
+    preview = services.preview_mode(data["mode"], data["name"], data["description"], draft, data["distractors"])
     if action != "approve":
-        return _render_review(request, activity, form, draft)
+        return _render_review(request, activity, form, draft, preview=preview)
 
     if not form.cleaned_data["confirmed"]:
         form.add_error("confirmed", "Confirm that the examples show what you meant.")
-    elif not draft.ok:
+    elif not draft.ok or not preview.ok:
         form.add_error(None, "Fix the problems above before approving.")
     else:
         try:
             level = services.create_level(
-                activity, form.cleaned_data["name"], form.cleaned_data["description"], draft, form.cleaned_data["distractors"]
+                activity, data["name"], data["description"], draft, data["distractors"], mode=data["mode"]
             )
         except services.LevelSchemaError as exc:
             for issue in exc.issues:
                 form.add_error(None, str(issue))
+        except ValueError as exc:
+            form.add_error(None, str(exc))
         else:
             messages.success(request, f"Level “{level.name}” created. You can fine-tune labels and restrictions here.")
             return redirect("teach:level_edit", pk=level.pk)
-    return _render_review(request, activity, form, draft)
+    return _render_review(request, activity, form, draft, preview=preview)

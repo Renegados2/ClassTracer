@@ -1,52 +1,80 @@
 {% extends "base.html" %}
 {% load progress_tags %}
 {% block title %}My progress · ClassTracer{% endblock %}
+{% block body_class %}student-progress{% endblock %}
 {% block content %}
-<h1>My progress</h1>
-<div class="stats">
-  <div class="card stat"><strong>{{ totals.solved }}</strong><span>levels solved</span></div>
-  <div class="card stat"><strong>{{ totals.tries }}</strong><span>tries</span></div>
-  <div class="card stat"><strong>{{ totals.time_ms|duration }}</strong><span>time playing</span></div>
+{# Layout wrappers for the arcade look (static/css/arcade.css, "Student pages"). Styling only. #}
+<div class="teach-sky" aria-hidden="true">
+  <span class="teach-sky__cloud teach-sky__cloud--1"></span><span class="teach-sky__cloud teach-sky__cloud--2"></span>
+  <span class="teach-sky__cloud teach-sky__cloud--3"></span>
+  <span class="teach-sky__star"></span><span class="teach-sky__star"></span><span class="teach-sky__star"></span>
+  <span class="teach-sky__star"></span><span class="teach-sky__star"></span>
 </div>
+<div class="teach-dash">
+  <nav class="teach-side" aria-label="Student pages">
+    <a class="teach-side__btn" href="{% url 'activities:home' %}"><span class="teach-side__icon" aria-hidden="true">★</span>My activities</a>
+    <a class="teach-side__btn is-active" href="{% url 'accounts:profile' %}" aria-current="page"><span class="teach-side__icon" aria-hidden="true">▮</span>My progress</a>
+    <div class="teach-side__art" aria-hidden="true"></div>{# decorative trophy slot: no sprite yet #}
+  </nav>
 
-{% for activity, rows in activities.items %}
-  <h2><a href="{% url 'activities:detail' activity.pk %}">{{ activity.title }}</a></h2>
-  <table class="table">
-    <thead><tr><th>Level</th><th>Status</th><th>Tries</th><th>Tries to solve</th><th>Time</th><th>Last error</th></tr></thead>
-    <tbody>
-    {% for row in rows %}
-      <tr>
-        <td>{% if row.level.is_test %}Test: {% endif %}{{ row.level.name }}</td>
-        <td>{% if row.solved %}<span class="badge ok">solved</span>{% else %}{{ row.last_result|result_label }}{% endif %}</td>
-        <td>{{ row.tries }}</td>
-        <td>{{ row.tries_to_solve|default:"–" }}</td>
-        <td>{{ row.time_spent_ms|duration }}</td>
-        <td>{{ row.last_error_type|default:"–" }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-{% empty %}
-  <p class="muted">No attempts yet. <a href="{% url 'activities:home' %}">Pick an activity</a> and press Play!</p>
-{% endfor %}
+  <div class="teach-main">
+    <section class="teach-panel student-panel" aria-labelledby="student-progress-title">
+      <h1 id="student-progress-title" class="teach-edit__title">My progress</h1>
+      <div class="stats">
+        <div class="card stat"><strong>{{ totals.solved }}</strong><span>levels solved</span></div>
+        <div class="card stat"><strong>{{ totals.tries }}</strong><span>tries</span></div>
+        <div class="card stat"><strong>{{ totals.time_ms|duration }}</strong><span>time playing</span></div>
+      </div>
 
-{% if attempts %}
-<h2>Recent attempts</h2>
-<table class="table">
-  <thead><tr><th>When</th><th>Level</th><th>Try</th><th>Result</th><th>Error</th><th>View</th><th>Time</th></tr></thead>
-  <tbody>
-  {% for a in attempts %}
-    <tr>
-      <td>{{ a.created_at|date:"M j, H:i" }}</td>
-      <td>{{ a.level.name }}</td>
-      <td>#{{ a.try_number }}</td>
-      <td>{{ a.get_result_display }}</td>
-      <td>{{ a.error_type|default:"–" }}</td>
-      <td>{{ a.get_view_display }}</td>
-      <td>{{ a.time_spent_ms|duration }}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% endif %}
+      {% for activity, rows in activities.items %}
+        <section class="teach-sub student-progress__activity">
+          <h2><a href="{% url 'activities:detail' activity.pk %}">{{ activity.title }}</a></h2>
+          <div class="teach-table-wrap">
+            <table class="table teach-table">
+              <thead><tr><th>Level</th><th>Status</th><th>Tries</th><th>Tries to solve</th><th>Time</th><th>Last error</th></tr></thead>
+              <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td>{% if row.level.is_test %}Test: {% endif %}{{ row.level.name }}</td>
+                  <td>{% if row.solved %}<span class="badge ok">solved</span>{% else %}{{ row.last_result|result_label }}{% endif %}</td>
+                  <td>{{ row.tries }}</td>
+                  <td>{{ row.tries_to_solve|default:"–" }}</td>
+                  <td>{{ row.time_spent_ms|duration }}</td>
+                  <td>{{ row.last_error_type|default:"–" }}</td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% empty %}
+        <p class="muted student-progress__empty">No attempts yet. <a href="{% url 'activities:home' %}">Pick an activity</a> and press Play!</p>
+      {% endfor %}
+
+      {% if attempts %}
+      <section class="teach-sub student-progress__recent">
+        <h2>Recent attempts</h2>
+        <div class="teach-table-wrap">
+          <table class="table teach-table">
+            <thead><tr><th>When</th><th>Level</th><th>Try</th><th>Result</th><th>Error</th><th>View</th><th>Time</th></tr></thead>
+            <tbody>
+            {% for a in attempts %}
+              <tr>
+                <td>{{ a.created_at|date:"M j, H:i" }}</td>
+                <td>{{ a.level.name }}</td>
+                <td>#{{ a.try_number }}</td>
+                <td>{{ a.get_result_display }}</td>
+                <td>{{ a.error_type|default:"–" }}</td>
+                <td>{{ a.get_view_display }}</td>
+                <td>{{ a.time_spent_ms|duration }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% endif %}
+    </section>
+  </div>
+</div>
 {% endblock %}

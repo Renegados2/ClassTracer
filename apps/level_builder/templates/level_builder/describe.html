@@ -1,20 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Draft a level · ClassTracer{% endblock %}
+{% block body_class %}teach-level teach-build{% endblock %}
 {% block content %}
-<p><a href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a></p>
-<h1>Draft a level</h1>
-<p class="muted">Describe the task. The AI proposes a solution; ClassTracer runs it to show you real examples. Nothing is saved until you approve.</p>
+{# Same layout as the level editor (static/css/arcade.css, "Teacher level editor" + "Level builder"). #}
+{% include "level_builder/_chrome_top.html" with kicker=activity.title title="Draft a level" %}
+      <p class="muted teach-level__tip">✦ Describe the task. The AI proposes a solution; ClassTracer runs it to show you real examples. Nothing is saved until you approve.</p>
 
-<form method="post" novalidate>{% csrf_token %}
-  {% if form.non_field_errors %}<div class="form-errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
-  <section class="card">
-    {% include "teach/_field.html" with field=form.description %}
-  </section>
-  {% include "level_builder/_ranges.html" %}
-  <div class="form-actions">
-    <button type="submit">Draft with AI</button>
-    <a href="{% url 'level_builder:review' activity.pk %}">Write the solution myself</a>
-    <a href="{% url 'teach:activity' activity.pk %}">Cancel</a>
-  </div>
-</form>
+      <form method="post" class="level-form" id="build-form" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+        <section class="card teach-sub teach-sub--about">
+          <h2>The task</h2>
+          {% include "teach/_field.html" with field=form.description %}
+        </section>
+        <section class="card teach-sub teach-sub--mode">
+          <h2>Mode</h2>
+          {% include "teach/_field.html" with field=form.mode %}
+        </section>
+        {% include "level_builder/_ranges.html" %}
+      </form>
+
+      <div class="teach-actionbar">
+        <div class="form-actions">
+          <a class="teach-cancel" href="{% url 'level_builder:review' activity.pk %}">Write the solution myself</a>
+          <a class="teach-cancel" href="{% url 'teach:activity' activity.pk %}">Cancel</a>
+          <button type="submit" form="build-form" class="teach-save teach-save--ai">Draft with AI</button>
+        </div>
+      </div>
+{% include "level_builder/_chrome_bottom.html" %}
 {% endblock %}

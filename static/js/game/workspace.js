@@ -30,6 +30,8 @@ const TEMPLATES = {
 
 const SNAP = 32; // px: how close a dragged block must come to a connection point to snap
 const DEFAULT_START = { x: 16, y: 16 };
+export const ZOOM_MIN = 0.5;
+export const ZOOM_MAX = 2;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -48,6 +50,7 @@ export class Workspace {
     this.onChange = onChange;
     this.state = { start: { ...DEFAULT_START }, program: [], loose: [] };
     this.drag = null;
+    this.zoom = 1; // CSS zoom of the canvas; block x/y stay in unzoomed canvas px
     this.lists = new WeakMap(); // .stmt-list element -> {list, owner}
     this.slots = new WeakMap(); // .slot element -> {parent node, slot name}
     this.canvas = el("div", "ws-canvas");
@@ -407,19 +410,31 @@ export class Workspace {
     }
   }
 
+  // --- zoom ----------------------------------------------------------------
+
+  // Scales the canvas with CSS `zoom`, so the scroll area grows with it. Screen
+  // rects are converted back to canvas px in toCanvas() / dropPoint().
+  setZoom(value) {
+    this.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 100) / 100));
+    this.canvas.style.zoom = this.zoom === 1 ? "" : String(this.zoom);
+    this.root.style.setProperty("--ws-zoom", String(this.zoom));
+    return this.zoom;
+  }
+
   // --- drag & drop ---------------------------------------------------------
 
   toCanvas(rect) {
     const c = this.canvas.getBoundingClientRect();
-    return { x: rect.left - c.left, y: rect.top - c.top, w: rect.width, h: rect.height };
+    const z = this.zoom;
+    return { x: (rect.left - c.left) / z, y: (rect.top - c.top) / z, w: rect.width / z, h: rect.height / z };
   }
 
   // Where the dragged block's top-left corner would land, in canvas coordinates.
   dropPoint(e) {
     const c = this.canvas.getBoundingClientRect();
     return {
-      x: Math.max(0, Math.round(e.clientX - c.left - this.drag.grab.dx)),
-      y: Math.max(0, Math.round(e.clientY - c.top - this.drag.grab.dy)),
+      x: Math.max(0, Math.round((e.clientX - c.left - this.drag.grab.dx) / this.zoom)),
+      y: Math.max(0, Math.round((e.clientY - c.top - this.drag.grab.dy) / this.zoom)),
     };
   }
 
@@ -543,7 +558,8 @@ export class Workspace {
   // loose stack the dragged blocks go above it, so their bottom meets its top.
   connectionPoints() {
     const points = [];
-    const height = this.drag.height || 30;
+    // drag.height is in screen px; a palette block is drawn unzoomed, a moved one zoomed.
+    const height = (this.drag.height || 30) / (this.drag.kind === "new" ? 1 : this.zoom);
     for (const listEl of this.canvas.querySelectorAll(".stmt-list")) {
       if (this.isMoving(listEl)) continue;
       const info = this.lists.get(listEl);

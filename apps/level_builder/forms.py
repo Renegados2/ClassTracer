@@ -10,6 +10,7 @@ from apps.engine import blocks as B
 
 from apps.levels.schema import MAX_NAME_LENGTH
 
+from . import modes as builder_modes
 from .ai import MAX_DESCRIPTION_LENGTH
 from .ranges import MAX_LENGTH, TYPES, InputRange
 
@@ -18,6 +19,16 @@ RANGE_ROWS = 4  # CT_INPUT_1..4 on the page; the engine supports up to B.MAX_TAP
 
 def new_seed() -> int:
     return random.randrange(1, 2**31)
+
+
+def mode_field() -> forms.ChoiceField:
+    return forms.ChoiceField(
+        required=False,  # missing = "default", the plain block level
+        choices=builder_modes.choices(),
+        initial="default",
+        label="What students do",
+        help_text="The exercise is built from the checked solution by ClassTracer, never by the AI.",
+    )
 
 
 class RangeFieldsMixin:
@@ -77,6 +88,7 @@ class DescribeForm(RangeFieldsMixin, forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["mode"] = mode_field()
         self.add_range_fields()
         if not self.is_bound:
             self.set_range_initial([InputRange()])
@@ -106,6 +118,7 @@ class ReviewForm(RangeFieldsMixin, forms.Form):
 
     def __init__(self, *args, ranges: list[InputRange] | None = None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["mode"] = mode_field()
         self.add_range_fields()
         if not self.is_bound:
             self.initial.setdefault("seed", new_seed())

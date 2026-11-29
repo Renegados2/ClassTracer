@@ -7,7 +7,9 @@ The pipeline:
   2. `evaluate`: run the solution in the engine on 2-3 generated input sets. The
      outputs shown to the teacher (and stored in the level) come only from here.
   3. Enabled blocks are derived from the converted solution; the teacher may add distractors.
-  4. `create_level`: only on the teacher's explicit approval. Re-checks everything.
+  4. `preview_mode`: build the chosen mode's exercise from the solution (`modes.py`,
+     deterministic, checked by the mode's own validate()).
+  5. `create_level`: only on the teacher's explicit approval. Re-checks everything.
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from apps.levels.models import Level
 from apps.levels.schema import LevelSchemaError, validate_level
 
 from . import ai
+from . import modes as builder_modes
 from .ranges import InputRange, generate_inputs
 
 EXAMPLE_COUNT = 3
@@ -110,8 +113,15 @@ def _feedback(reason: str) -> str:
     )
 
 
-def propose(description: str, ranges: list[InputRange], *, proposer=None) -> ProposalResult:
-    """Ask the AI for a level. Raises ai.AIUnavailable / ai.AIFailed when the call can't be made."""
+def propose(description: str, ranges: list[InputRange], *, proposer=None, mode: str = "default") -> ProposalResult:
+    """Ask the AI for a level. Raises ai.AIUnavailable / ai.AIFailed when the call can't be made.
+
+    `mode` only adds a hint to the prompt (e.g. "use a while loop"): the AI still returns a
+    plain correct solution, and the mode's exercise is built from it by `preview_mode`.
+    """
+    hint = builder_modes.prompt_hint(mode)
+    if hint:
+        description = f"{description.strip()}\n\n{hint}"
     feedback = None
     rejected: list[str] = []
     for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -214,15 +224,32 @@ def level_data(name: str, description: str, draft: Draft, distractors: list[str]
     }
 
 
-def create_level(activity, name: str, description: str, draft: Draft, distractors: list[str]) -> Level:
-    """Create the level. Only call on the teacher's explicit approval. Raises LevelSchemaError."""
+def preview_mode(mode: str, name: str, description: str, draft: Draft, distractors: list[str]) -> builder_modes.ModePreview:
+    """The chosen mode's exercise for this draft (or why it can't be made). Needs draft.ok."""
+    if not draft.ok:
+        return builder_modes.ModePreview(mode=mode, error="Fix the solution first: the mode is built from it.")
+    blocks = list(distractors) + builder_modes.extra_blocks(mode, draft.program)
+    try:
+        spec = validate_level(level_data(name or "Draft", description, draft, blocks), check_solution=False)
+    except LevelSchemaError as exc:
+        return builder_modes.ModePreview(mode=mode, error="; ".join(str(issue) for issue in exc.issues))
+    return builder_modes.build(mode, draft, spec)
+
+
+def create_level(activity, name: str, description: str, draft: Draft, distractors: list[str], mode: str = "default") -> Level:
+    """Create the level. Only call on the teacher's explicit approval. Raises LevelSchemaError / ValueError."""
     if not draft.ok:
         raise ValueError("the draft has problems; fix them before approving")
-    spec = validate_level(level_data(name, description, draft, distractors), check_solution=True)
+    blocks = list(distractors) + builder_modes.extra_blocks(mode, draft.program)
+    spec = validate_level(level_data(name, description, draft, blocks), check_solution=True)
+    preview = builder_modes.build(mode, draft, spec)
+    if not preview.ok:
+        raise ValueError(preview.error)
     with transaction.atomic():
         last = activity.levels.filter(is_test=False).aggregate(m=Max("order"))["m"] or 0
         level = Level(activity=activity, order=last + 1)
         level.apply_spec(spec)
+        level.mode, level.mode_config = preview.mode, preview.config
         level.full_clean()
         level.save()
     return level
@@ -241,6 +268,7 @@ __all__ = [
     "evaluate",
     "level_data",
     "make_examples",
+    "preview_mode",
     "propose",
     "run_for_outputs",
 ]

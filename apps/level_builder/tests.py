@@ -303,3 +303,108 @@ class BuilderViewTests(TestCase):
     def test_student_is_turned_away(self):
         self.client.force_login(User.objects.create_user("s", password="pw"))
         self.assertEqual(self.client.get(self.describe_url).status_code, 302)
+
+
+# --- modes: the AI gives a correct solution; the mode's exercise is built deterministically ---
+
+POSITIVE_DOUBLES = "while len(CT_INPUT_1) > 0:\n    v = CT_INPUT_1.pop(0)\n    if v > 4:\n        CT_OUTPUT_1.append(v * 2)\n"
+PLUS_ONE_REPEAT = "for _ in range(4):\n    CT_OUTPUT_1.append(CT_INPUT_1.pop(0) + 1)\n"
+
+
+@override_settings(ENGINE_SANDBOX=IN_PROCESS)
+class ModeBuildTests(SimpleTestCase):
+    def preview(self, mode, source=POSITIVE_DOUBLES, seed=7):
+        draft = services.evaluate(source, [InputRange(INT, 0, 9, 5)], seed)
+        self.assertTrue(draft.ok)
+        return draft, services.preview_mode(mode, "L", "", draft, [])
+
+    def test_default_needs_no_config(self):
+        _, preview = self.preview("default")
+        self.assertTrue(preview.ok)
+        self.assertEqual(preview.config, {})
+
+    def test_predict_output_uses_another_examples_inputs(self):
+        draft, preview = self.preview("predict_output")
+        self.assertTrue(preview.ok, preview.error)
+        self.assertEqual(preview.config["answer_type"], "final")
+        self.assertIn(preview.config["inputs"], [ex.inputs for ex in draft.examples[1:]])
+        self.assertEqual(preview.config["snippet"], draft.program)
+
+    def test_fix_bug_injects_one_bug_that_fails_a_test(self):
+        draft, preview = self.preview("fix_bug")
+        self.assertTrue(preview.ok, preview.error)
+        self.assertNotEqual(preview.config["snippet"], draft.program)
+        self.assertEqual(len(preview.config["editable"]), 1)
+        self.assertEqual(preview.config["bug_type"], "inverted_condition")
+        self.assertIn("v <= 4", preview.snippet_py)
+
+    def test_fix_bug_operator_on_a_program_without_conditions(self):
+        _, preview = self.preview("fix_bug", PLUS_ONE_REPEAT)
+        self.assertTrue(preview.ok, preview.error)
+        self.assertIn(preview.config["bug_type"], ("operator", "loop_bound"))
+
+    def test_fill_condition_keeps_only_choices_that_change_the_outputs(self):
+        _, preview = self.preview("fill_condition")
+        self.assertTrue(preview.ok, preview.error)
+        self.assertIn("if ...:", preview.snippet_py)
+        slot = preview.config["slots"][0]
+        self.assertEqual(slot["kind"], "choices")
+        self.assertGreaterEqual(len(slot["choices"]), 2)
+        self.assertIn("right = v > 4", preview.notes[0])
+
+    def test_fill_condition_needs_a_comparison(self):
+        _, preview = self.preview("fill_condition", PLUS_ONE_REPEAT)
+        self.assertFalse(preview.ok)
+        self.assertIn("compares values", preview.error)
+
+    def test_convert_construct_picks_the_other_loop_and_enables_its_block(self):
+        _, preview = self.preview("convert_construct")
+        self.assertTrue(preview.ok, preview.error)
+        self.assertEqual((preview.config["source"], preview.config["target"]), ("while", "for"))
+        self.assertEqual(preview.extra_blocks, ["repeat"])
+        self.assertEqual(len(preview.config["test_cases"]), 2)
+        _, back = self.preview("convert_construct", PLUS_ONE_REPEAT)
+        self.assertEqual((back.config["source"], back.config["target"]), ("for", "while"))
+
+    def test_unknown_mode_is_refused(self):
+        _, preview = self.preview("dummy")
+        self.assertFalse(preview.ok)
+
+    def test_mode_hint_goes_into_the_prompt(self):
+        fake = FakeAI(POSITIVE_DOUBLES)
+        services.propose("Double big numbers", [InputRange()], proposer=fake, mode="convert_construct")
+        self.assertIn("while", fake.prompts[0])
+        plain = FakeAI(POSITIVE_DOUBLES)
+        services.propose("Double big numbers", [InputRange()], proposer=plain)
+        self.assertEqual(plain.prompts[0].count("Use a `while` loop"), 0)
+
+
+@override_settings(ENGINE_SANDBOX=IN_PROCESS)
+class ModeBuilderViewTests(BuilderViewTests):
+    def test_describe_passes_the_mode_to_the_review(self):
+        with mock.patch.object(ai, "default_proposer", FakeAI(POSITIVE_DOUBLES)):
+            response = self.client.post(self.describe_url, {
+                "description": "Double the big ones", "mode": "fix_bug",
+                "in1_type": "int", "in1_min": "0", "in1_max": "9", "in1_length": "5",
+            })
+        self.assertTemplateUsed(response, "level_builder/review.html")
+        self.assertTrue(response.context["preview"].ok)
+        self.assertContains(response, "One bug was put into the solution")
+        self.assertFalse(Level.objects.exists())
+
+    def test_approve_creates_a_mode_level(self):
+        for mode in ("fix_bug", "fill_condition", "predict_output", "convert_construct"):
+            with self.subTest(mode=mode):
+                data = self.review_data(action="approve", confirmed="on", mode=mode, solution_py=POSITIVE_DOUBLES,
+                                        in1_min="0", in1_max="9", in1_length="5", seed="7", name=f"L {mode}")
+                response = self.client.post(self.review_url, data)
+                level = Level.objects.get(name=f"L {mode}")
+                self.assertRedirects(response, reverse("teach:level_edit", args=[level.pk]))
+                self.assertEqual(level.mode, mode)
+                self.assertEqual(level.get_mode().validate(level.mode_config, level.spec()), [])
+
+    def test_mode_that_cant_be_built_blocks_approval(self):
+        data = self.review_data(action="approve", confirmed="on", mode="fill_condition")  # DOUBLE has no if
+        response = self.client.post(self.review_url, data)
+        self.assertContains(response, "compares values")
+        self.assertFalse(Level.objects.exists())

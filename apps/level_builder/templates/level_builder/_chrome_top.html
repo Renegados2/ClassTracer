@@ -1,0 +1,21 @@
+{# Teacher page chrome shared by the level builder pages: sky, sidebar, panel head. Closed by _chrome_bottom.html. #}
+<div class="teach-sky" aria-hidden="true">
+  <span class="teach-sky__cloud teach-sky__cloud--1"></span><span class="teach-sky__cloud teach-sky__cloud--2"></span>
+  <span class="teach-sky__cloud teach-sky__cloud--3"></span>
+  <span class="teach-sky__star"></span><span class="teach-sky__star"></span><span class="teach-sky__star"></span>
+  <span class="teach-sky__star"></span><span class="teach-sky__star"></span>
+</div>
+<div class="teach-dash">
+  <nav class="teach-side" aria-label="Teacher pages">
+    <a class="teach-side__btn is-active" href="{% url 'teach:home' %}"><span class="teach-side__icon" aria-hidden="true">★</span>My activities</a>
+    <div class="teach-side__art" aria-hidden="true"></div>{# decorative trophy slot: no sprite yet #}
+  </nav>
+  <div class="teach-main">
+    <section class="teach-panel teach-edit" aria-labelledby="teach-level-title">
+      <div class="teach-edit__head">
+        <p class="teach-edit__back"><a class="teach-back" href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a></p>
+        <div class="teach-edit__titles">
+          <p class="teach-edit__kicker">{{ kicker }}:</p>
+          <h1 id="teach-level-title" class="teach-edit__title">{{ title }}</h1>
+        </div>
+      </div>

@@ -1,79 +1,107 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{% if level %}Edit {{ level.name }}{% else %}New level{% endif %} · ClassTracer{% endblock %}
+{% block body_class %}teach-level{% endblock %}
 {% block content %}
-<p><a href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a></p>
-<h1>{% if level %}Edit level{% else %}New level{% endif %}</h1>
-{% if level %}<p class="muted">✋ <a href="{% url 'help_ladder:edit_hint' level.pk %}">Write the hint</a> students get after repeated mistakes on this level.</p>{% endif %}
-{% if not level %}<p class="muted">Or <a href="{% url 'level_builder:describe' activity.pk %}">describe the task and get a checked draft</a> with examples computed by the engine.</p>{% endif %}
+{# Layout wrappers for the teacher look (static/css/arcade.css, "Teacher level editor"). Styling only. #}
+<div class="teach-sky" aria-hidden="true">
+  <span class="teach-sky__cloud teach-sky__cloud--1"></span><span class="teach-sky__cloud teach-sky__cloud--2"></span>
+  <span class="teach-sky__cloud teach-sky__cloud--3"></span>
+  <span class="teach-sky__star"></span><span class="teach-sky__star"></span><span class="teach-sky__star"></span>
+  <span class="teach-sky__star"></span><span class="teach-sky__star"></span>
+</div>
+<div class="teach-dash">
+  <nav class="teach-side" aria-label="Teacher pages">
+    <a class="teach-side__btn is-active" href="{% url 'teach:home' %}"><span class="teach-side__icon" aria-hidden="true">★</span>My activities</a>
+    <div class="teach-side__art" aria-hidden="true"></div>{# decorative trophy slot: no sprite yet #}
+  </nav>
 
-<form method="post" class="level-form" novalidate>{% csrf_token %}
-  {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="teach-main">
+    <section class="teach-panel teach-edit" aria-labelledby="teach-level-title">
+      <div class="teach-edit__head">
+        <p class="teach-edit__back"><a class="teach-back" href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a></p>
+        <div class="teach-edit__titles">
+          <p class="teach-edit__kicker">{{ activity.title }}:</p>
+          <h1 id="teach-level-title" class="teach-edit__title">{% if level %}Edit level{% else %}New level{% endif %}</h1>
+        </div>
+      </div>
+      {% if level %}<p class="muted teach-level__tip">✋ <a href="{% url 'help_ladder:edit_hint' level.pk %}">Write the hint</a> students get after repeated mistakes on this level.</p>{% endif %}
+      {% if not level %}<p class="muted teach-level__tip">✦ Or <a href="{% url 'level_builder:describe' activity.pk %}">describe the task and get a checked draft</a> with examples computed by the engine.</p>{% endif %}
 
-  <section class="card">
-    <h2>About</h2>
-    {% include "teach/_field.html" with field=form.name %}
-    {% include "teach/_field.html" with field=form.description %}
-  </section>
+      <form method="post" class="level-form" id="level-form" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
 
-  <section class="card">
-    <h2>Tapes</h2>
-    <div class="two-col">
-      {% include "teach/_field.html" with field=form.inputs %}
-      {% include "teach/_field.html" with field=form.outputs %}
-    </div>
-  </section>
+        <section class="card teach-sub teach-sub--about">
+          <h2>About</h2>
+          {% include "teach/_field.html" with field=form.name %}
+          {% include "teach/_field.html" with field=form.description %}
+        </section>
 
-  <section class="card">
-    <h2>Allowed blocks</h2>
-    <p class="muted small">Tick the blocks students may use and set their palette labels. You can restrict operators, variable names or tapes.</p>
-    <table class="table blocks-table">
-      <thead><tr><th>Block</th><th>Label</th><th>Restrictions</th></tr></thead>
-      <tbody>
-      {% for row in form.bound_rows %}
-        <tr>
-          <td><label class="check">{{ row.enabled }} <code>{{ row.spec.type }}</code></label><span class="muted small block-kind">{{ row.spec.category }}</span></td>
-          <td>{{ row.label }}{{ row.label.errors }}</td>
-          <td>
-            {% for field in row.options %}
-              <div class="restriction"><span class="muted small">{{ field.label }}</span> {{ field }} {% if field.help_text %}<span class="muted small">{{ field.help_text }}</span>{% endif %}{{ field.errors }}</div>
-            {% empty %}<span class="muted small">–</span>{% endfor %}
-          </td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </section>
+        <section class="card teach-sub teach-sub--tapes">
+          <h2>Tapes</h2>
+          <div class="two-col">
+            {% include "teach/_field.html" with field=form.inputs %}
+            {% include "teach/_field.html" with field=form.outputs %}
+          </div>
+        </section>
 
-  <section class="card">
-    <h2>Solution</h2>
-    {% include "teach/_field.html" with field=form.solution_code %}
-    <p class="muted small">When you save, the solution runs against the tapes. The level is only saved if it produces exactly the expected outputs.</p>
-  </section>
+        <section class="card teach-sub teach-sub--blocks">
+          <h2>Allowed blocks</h2>
+          <p class="muted small">Tick the blocks students may use and set their palette labels. You can restrict operators, variable names or tapes.</p>
+          <div class="teach-table-wrap">
+            <table class="table blocks-table">
+              <thead><tr><th>Block</th><th>Label</th><th>Restrictions</th></tr></thead>
+              <tbody>
+              {% for row in form.bound_rows %}
+                <tr>
+                  <td><label class="check">{{ row.enabled }} <code>{{ row.spec.type }}</code></label><span class="muted small block-kind">{{ row.spec.category }}</span></td>
+                  <td>{{ row.label }}{{ row.label.errors }}</td>
+                  <td>
+                    {% for field in row.options %}
+                      <div class="restriction"><span class="muted small">{{ field.label }}</span> {{ field }} {% if field.help_text %}<span class="muted small">{{ field.help_text }}</span>{% endif %}{{ field.errors }}</div>
+                    {% empty %}<span class="muted small">–</span>{% endfor %}
+                  </td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-  <section class="card level-mode">
-    <h2>Mode</h2>
-    {% include "teach/_field.html" with field=form.mode %}
-    {% for mode, mode_form, selected in form.mode_sections %}
-      <fieldset class="mode-config" data-mode="{{ mode.name }}"{% if not selected %} hidden{% endif %}>
-        <legend>{{ mode.label }}</legend>
-        {% if mode.description %}<p class="muted small">{{ mode.description }}</p>{% endif %}
-        {% if mode_form.non_field_errors %}<div class="form-errors">{{ mode_form.non_field_errors }}</div>{% endif %}
-        {% for field in mode_form %}{% include "teach/_field.html" with field=field %}{% empty %}<p class="muted small">This mode has no settings.</p>{% endfor %}
-      </fieldset>
-    {% endfor %}
-  </section>
+        <section class="card teach-sub teach-sub--solution">
+          <h2>Solution</h2>
+          {% include "teach/_field.html" with field=form.solution_code %}
+          <p class="muted small">When you save, the solution runs against the tapes. The level is only saved if it produces exactly the expected outputs.</p>
+        </section>
 
-  <div class="form-actions">
-    <button type="submit">Check solution &amp; save</button>
-    <a href="{% url 'teach:activity' activity.pk %}">Cancel</a>
+        <section class="card level-mode teach-sub teach-sub--mode">
+          <h2>Mode</h2>
+          {% include "teach/_field.html" with field=form.mode %}
+          {% for mode, mode_form, selected in form.mode_sections %}
+            <fieldset class="mode-config" data-mode="{{ mode.name }}"{% if not selected %} hidden{% endif %}>
+              <legend>{{ mode.label }}</legend>
+              {% if mode.description %}<p class="muted small">{{ mode.description }}</p>{% endif %}
+              {% if mode_form.non_field_errors %}<div class="form-errors">{{ mode_form.non_field_errors }}</div>{% endif %}
+              {% for field in mode_form %}{% include "teach/_field.html" with field=field %}{% empty %}<p class="muted small">This mode has no settings.</p>{% endfor %}
+            </fieldset>
+          {% endfor %}
+        </section>
+      </form>
+
+      {# bottom action bar: Delete (edit only) left; Cancel + Save right. Save submits #level-form via form= #}
+      <div class="teach-actionbar">
+        {% if level %}
+        <form method="post" action="{% url 'teach:level_delete' level.pk %}" class="danger-zone" onsubmit="return confirm('Delete this level and its attempts?');">
+          {% csrf_token %}<button type="submit" class="danger">Delete level</button>
+        </form>
+        {% endif %}
+        <div class="form-actions">
+          <a class="teach-cancel" href="{% url 'teach:activity' activity.pk %}">Cancel</a>
+          <button type="submit" form="level-form" class="teach-save">Check solution &amp; save</button>
+        </div>
+      </div>
+    </section>
   </div>
-</form>
-
-{% if level %}
-<form method="post" action="{% url 'teach:level_delete' level.pk %}" class="danger-zone" onsubmit="return confirm('Delete this level and its attempts?');">
-  {% csrf_token %}<button type="submit" class="danger">Delete level</button>
-</form>
-{% endif %}
+</div>
 {% endblock %}
 {% block scripts %}<script type="module" src="{% static 'js/teach/level_modes.js' %}"></script>{% endblock %}

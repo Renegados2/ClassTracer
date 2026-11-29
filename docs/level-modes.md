@@ -54,6 +54,23 @@ on default-mode levels.
 | Hints | DUM-E's text says which test failed and how to reason about that bug type. It never says the fix. The help ladder and `ai_service` hints work as for any level. |
 | Game screen | Editable blocks get a dashed outline. DUM-E doesn't kick blocks in mode levels, because that would be an edit. |
 
+## AI-drafted levels in a mode
+
+The level builder (`/teach/build/`, `apps/level_builder/modes.py`) can create a level in any
+mode except `dummy`. The AI contract (`contracts.ai.LevelProposal`) is unchanged: the AI only
+proposes a correct solution (the chosen mode adds a hint to the prompt, e.g. "use a while
+loop"). The exercise is then built from that solution, deterministically, and must pass the
+mode's own `validate()`:
+
+| Mode | Built from the solution |
+|---|---|
+| `predict_output` | The solution is the snippet, run on another example's inputs (whose outputs differ from the level's). |
+| `fix_bug` | One mutation (flip a comparison, a number ±1, swap a math operator, a repeat count ±1) on one editable line, kept only if a test fails. |
+| `fill_condition` | Each `if`/`while` comparison becomes a gap. Near misses are choices only if the engine shows they change some example's outputs. |
+| `convert_construct` | `while` → `for` (`repeat`), or the reverse; the target block is enabled and the other examples become test cases. |
+
+The review page shows what students start from. Approval is refused while the mode can't be built.
+
 ## Not done yet
 
 - The student's mode answer is returned to the browser (`result.mode`) but not stored on the
