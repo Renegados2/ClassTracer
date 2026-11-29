@@ -145,6 +145,7 @@ def serialize(help_request, *, with_messages=True) -> dict:
             "start": reverse("help:start", args=[pk]),
             "close": reverse("help:close", args=[pk]),
             "cancel": reverse("help:cancel", args=[pk]),
+            "summary": reverse("help:summary", args=[pk]),
             "student_progress": reverse("teach:student", args=[help_request.activity_id, help_request.student_id]),
         },
     }
