@@ -4,7 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}ClassTracer{% endblock %}</title>
+  <link rel="preload" href="{% static 'fonts/PressStart2P-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  {# Shared arcade layer first (opt-in arc-* classes and --arc-* tokens), then the page styles. #}
+  <link rel="stylesheet" href="{% static 'css/arcade.css' %}">
+  <link rel="preload" href="{% static 'fonts/PixelifySans-wght.ttf' %}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {# The extra-retro pass over every page; each page's own CSS (head block) still wins. #}
+  <link rel="stylesheet" href="{% static 'css/retro.css' %}">
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -32,6 +38,8 @@
            data-inbox-url="{% url 'help:inbox' %}" data-realtime="{{ help_realtime }}" data-poll-seconds="{{ help_poll_seconds }}"></aside>
     <script type="module" src="{% static 'js/help/teacher.js' %}"></script>
   {% endif %}
+  <footer class="arcade-foot" aria-hidden="true"><span class="blink">PRESS START</span><small>© CLASSTRACER · 1 CREDIT</small></footer>
+  <div class="crt" aria-hidden="true"></div>
   {% block scripts %}{% endblock %}
 </body>
 </html>

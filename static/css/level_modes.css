@@ -1,15 +1,15 @@
 /* Level modes (apps/levels/modes): the panel a mode's student UI mounts into. */
-.mode-panel { margin: 0 0 0.5rem; padding: 0.6rem 0.75rem; border: 2px solid var(--line); border-radius: var(--radius); background: #fff; }
-.mode-panel .mode-prompt { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+.mode-panel { margin: 0 0 0.6rem; padding: 0.6rem 0.75rem; border: 3px solid var(--px); box-shadow: 4px 4px 0 var(--px); background: var(--card); }
+.mode-panel .mode-prompt { display: block; font-weight: 700; margin-bottom: 0.35rem; }
 .mode-panel input[type="text"] { width: 100%; max-width: 28rem; font-family: var(--mono, monospace); }
 .mode-panel .mode-hint { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9em; }
 /* Never color alone: the hint text also says ✓ / ✗. */
-.mode-panel.is-correct { border-color: #2f8f4e; }
-.mode-panel.is-wrong { border-color: #c2410c; }
+.mode-panel.is-correct { background: #d9f2e3; }
+.mode-panel.is-wrong { background: #fde6d8; }
 /* fix_bug: test cases, expected vs the buggy program vs the student's. */
 .mode-tests { border-collapse: collapse; margin-top: 0.4rem; font-size: 0.9em; }
-.mode-tests th, .mode-tests td { border: 1px solid var(--line); padding: 0.2rem 0.5rem; text-align: left; font-family: var(--mono, monospace); }
-.mode-tests th { font-family: inherit; }
+.mode-tests th, .mode-tests td { border: 2px solid var(--px); padding: 0.2rem 0.5rem; text-align: left; font-family: var(--font-mono, monospace); }
+.mode-tests th { font-family: var(--font-pixel); font-weight: 400; font-size: 0.5rem; background: var(--px); color: var(--yellow); }
 .mode-tests td.pass { color: #2f8f4e; }
 .mode-tests td.fail { color: #c2410c; }
 

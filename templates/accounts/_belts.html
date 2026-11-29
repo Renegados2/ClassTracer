@@ -1,0 +1,7 @@
+{# Decorative conveyor belts running top to bottom (static/css/auth.css). Include inside .auth-scene. #}
+<div class="belts" aria-hidden="true">
+  {% include "accounts/_belt.html" with side="left outer" values="31415926" speed="22s" delay="-3s" %}
+  {% include "accounts/_belt.html" with side="left inner" values="24681012" speed="15s" delay="-9s" %}
+  {% include "accounts/_belt.html" with side="right inner" values="ABCDEFGH" speed="18s" delay="-5s" %}
+  {% include "accounts/_belt.html" with side="right outer" values="11235813" speed="25s" delay="-12s" %}
+</div>

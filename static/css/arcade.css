@@ -1,0 +1,308 @@
+/* arcade.css: the shared 16-bit arcade style layer for every page.
+   - Loaded from templates/base.html BEFORE main.css, so existing page styles keep winning.
+   - Everything here is opt-in: tokens are namespaced (--arc-*) and every class starts with
+     `arc-`. Loading this file alone changes no existing page; pages adopt it class by class.
+   - Rules (CLAUDE.md §6): the purple→orange gradient only on frames and backgrounds; content
+     sits on dark neutral surfaces; Press Start 2P for titles/buttons/labels; Pixelify Sans for
+     body text; monospace for code; text contrast ≥ 4.5:1; never colour alone (status pieces
+     carry an icon/shape and text); prefers-reduced-motion stops all motion.
+   - Fonts are SIL OFL, licences next to them in static/fonts/. */
+
+/* --- fonts ------------------------------------------------------------------ */
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("../fonts/PressStart2P-latin.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../fonts/PixelifySans-wght.ttf") format("truetype");
+  font-weight: 400 700; /* variable font */
+  font-display: swap;
+}
+
+/* --- tokens ------------------------------------------------------------------ */
+
+:root {
+  /* palette. Contrast notes are against --arc-surface (#232a35) unless stated. */
+  --arc-ink: #1a1026;           /* pixel ink: borders, hard shadows, text on light fills */
+  --arc-purple: #6d3fc0;
+  --arc-purple-dark: #3b1670;
+  --arc-magenta: #c2418a;
+  --arc-orange: #ff8a3d;
+  --arc-yellow: #ffd34d;        /* 10.9:1 — links, focus, highlights */
+  --arc-grad: linear-gradient(160deg, #2a0f52 0%, #5b2a9e 30%, #b5389a 62%, #ff8a3d 100%);
+  --arc-grad-frame: linear-gradient(135deg, #6d3fc0, #c2418a 50%, #ff8a3d);
+
+  /* dark neutral surfaces for content (the playfield) */
+  --arc-surface: #232a35;
+  --arc-surface-2: #2b3340;     /* raised: panel headers, table stripes */
+  --arc-surface-3: #39424e;     /* inputs, hover rows */
+  --arc-line: #4a5462;          /* soft rules inside surfaces (decorative only) */
+  --arc-text: #e8ecf1;          /* 12.6:1 */
+  --arc-text-muted: #aab3c5;    /* 7.6:1 */
+  --arc-on-light: #1f2430;      /* text on yellow / parchment / status fills */
+
+  /* status: always paired with an icon and words, never colour alone */
+  --arc-ok: #5fd08f;            /* 8.2:1 */
+  --arc-bad: #ff7a7a;           /* 6.0:1 */
+  --arc-warn: #ffd34d;
+  --arc-info: #8fc3ff;          /* 7.9:1 */
+
+  /* type */
+  --arc-font-pixel: "Press Start 2P", ui-monospace, Consolas, monospace;
+  --arc-font-body: "Pixelify Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --arc-font-mono: ui-monospace, Consolas, "Cascadia Mono", monospace;
+  --arc-text-xs: 0.6rem;        /* pixel labels */
+  --arc-text-sm: 0.875rem;
+  --arc-text-md: 1rem;
+  --arc-text-lg: 1.25rem;
+
+  /* spacing: a 4px pixel grid */
+  --arc-px: 4px;
+  --arc-space-1: 4px;
+  --arc-space-2: 8px;
+  --arc-space-3: 12px;
+  --arc-space-4: 16px;
+  --arc-space-5: 24px;
+  --arc-space-6: 32px;
+
+  /* pixel borders and hard shadows (square corners, no blur) */
+  --arc-border-w: 4px;
+  --arc-border: var(--arc-border-w) solid var(--arc-ink);
+  --arc-shadow: 4px 4px 0 var(--arc-ink);
+  --arc-shadow-lg: 6px 6px 0 var(--arc-ink);
+  --arc-shadow-pressed: 1px 1px 0 var(--arc-ink);
+  /* bevel: light top-left, dark bottom-right, like a 16-bit UI tile */
+  --arc-bevel: inset 2px 2px 0 rgb(255 255 255 / 0.14), inset -2px -2px 0 rgb(0 0 0 / 0.3);
+  --arc-focus: 0 0 0 3px var(--arc-ink), 0 0 0 6px var(--arc-yellow);
+
+  --arc-speed: 120ms;
+}
+
+/* --- base helpers ------------------------------------------------------------- */
+
+.arc-scope {                     /* opt a subtree into the arcade body text */
+  font-family: var(--arc-font-body);
+  color: var(--arc-text);
+  line-height: 1.5;
+}
+.arc-bg { background: var(--arc-grad) fixed; }               /* page backgrounds only */
+.arc-title, .arc-label {
+  font-family: var(--arc-font-pixel);
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+.arc-title { font-size: var(--arc-text-md); margin: 0 0 var(--arc-space-4); }
+.arc-label { font-size: var(--arc-text-xs); text-transform: uppercase; }
+.arc-code, .arc-scope code, .arc-scope pre { font-family: var(--arc-font-mono); }
+.arc-pixelated, .arc-scope img.arc-sprite, .arc-scope canvas {
+  image-rendering: pixelated;   /* integer scaling is up to the markup (see dume.js rescale) */
+}
+.arc-sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* --- panels: a gradient frame around a dark neutral surface ----------------------- */
+
+.arc-panel {
+  position: relative;
+  padding: var(--arc-space-5);
+  color: var(--arc-text);
+  background: var(--arc-surface);
+  border: var(--arc-border);
+  box-shadow: var(--arc-bevel), var(--arc-shadow-lg);
+}
+.arc-panel--framed {             /* the gradient lives only on the frame */
+  border: var(--arc-border-w) solid transparent;
+  background:
+    linear-gradient(var(--arc-surface), var(--arc-surface)) padding-box,
+    var(--arc-grad-frame) border-box;
+  outline: 2px solid var(--arc-ink);
+}
+.arc-panel__head {
+  margin: calc(-1 * var(--arc-space-5)) calc(-1 * var(--arc-space-5)) var(--arc-space-4);
+  padding: var(--arc-space-3) var(--arc-space-5);
+  background: var(--arc-surface-2);
+  border-bottom: var(--arc-border);
+  font-family: var(--arc-font-pixel);
+  font-size: var(--arc-text-sm);
+}
+.arc-panel :is(a:not(.arc-btn)) { color: var(--arc-yellow); }
+
+/* --- buttons ------------------------------------------------------------------ */
+
+.arc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--arc-space-2);
+  min-height: 44px;              /* touch target */
+  padding: var(--arc-space-2) var(--arc-space-4);
+  font-family: var(--arc-font-pixel);
+  font-size: var(--arc-text-xs);
+  line-height: 1.4;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--arc-on-light);    /* 11.6:1 on yellow */
+  background: var(--arc-yellow);
+  border: var(--arc-border);
+  border-radius: 0;
+  box-shadow: var(--arc-bevel), var(--arc-shadow);
+  cursor: pointer;
+  transition: transform var(--arc-speed) steps(2), box-shadow var(--arc-speed) steps(2);
+}
+.arc-btn:hover { background: #ffe07a; }
+.arc-btn:active { transform: translate(3px, 3px); box-shadow: var(--arc-bevel), var(--arc-shadow-pressed); }
+.arc-btn:focus-visible { outline: none; box-shadow: var(--arc-bevel), var(--arc-shadow), var(--arc-focus); }
+.arc-btn:disabled, .arc-btn[aria-disabled="true"] {
+  cursor: not-allowed; transform: none;
+  color: var(--arc-text-muted); background: var(--arc-surface-3);
+  box-shadow: var(--arc-shadow);
+}
+.arc-btn--secondary { color: var(--arc-text); background: var(--arc-surface-3); }
+.arc-btn--secondary:hover { background: #46505d; }
+.arc-btn--danger { color: var(--arc-on-light); background: var(--arc-bad); }   /* 6.4:1 */
+.arc-btn--danger:hover { background: #ff9a9a; }
+.arc-btn--sm { min-height: 32px; padding: var(--arc-space-1) var(--arc-space-2); }
+
+/* --- inputs ------------------------------------------------------------------- */
+
+.arc-field { display: grid; gap: var(--arc-space-2); margin-bottom: var(--arc-space-4); }
+.arc-field > label, .arc-field__label {
+  font-family: var(--arc-font-pixel);
+  font-size: var(--arc-text-xs);
+  text-transform: uppercase;
+  color: var(--arc-text);
+}
+.arc-input, .arc-select, .arc-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--arc-space-2) var(--arc-space-3);
+  font: inherit;
+  font-family: var(--arc-font-body);
+  color: var(--arc-text);
+  background: var(--arc-surface-3);
+  border: var(--arc-border);
+  border-radius: 0;
+  box-shadow: inset 3px 3px 0 rgb(0 0 0 / 0.35);
+}
+.arc-textarea { min-height: 6rem; resize: vertical; }
+.arc-input::placeholder, .arc-textarea::placeholder { color: var(--arc-text-muted); opacity: 1; }
+.arc-input:focus-visible, .arc-select:focus-visible, .arc-textarea:focus-visible {
+  outline: none; box-shadow: inset 3px 3px 0 rgb(0 0 0 / 0.35), var(--arc-focus);
+}
+/* invalid: a thick red edge AND an error message with an icon (never colour alone) */
+.arc-input[aria-invalid="true"], .arc-select[aria-invalid="true"], .arc-textarea[aria-invalid="true"] {
+  border-left: 10px solid var(--arc-bad);
+}
+.arc-field__error { color: var(--arc-bad); font-size: var(--arc-text-sm); }
+.arc-field__error::before { content: "✖ "; }
+.arc-field__help { color: var(--arc-text-muted); font-size: var(--arc-text-sm); }
+
+/* --- tables ------------------------------------------------------------------- */
+
+.arc-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--arc-text);
+  background: var(--arc-surface);
+  border: var(--arc-border);
+  box-shadow: var(--arc-shadow);
+}
+.arc-table th, .arc-table td {
+  padding: var(--arc-space-2) var(--arc-space-3);
+  text-align: left;
+  border-bottom: 2px solid var(--arc-line);
+}
+.arc-table th {
+  font-family: var(--arc-font-pixel);
+  font-size: var(--arc-text-xs);
+  text-transform: uppercase;
+  background: var(--arc-surface-2);
+  border-bottom: var(--arc-border);
+}
+.arc-table tbody tr:nth-child(even) { background: var(--arc-surface-2); }
+.arc-table tbody tr:hover { background: var(--arc-surface-3); }
+.arc-table .arc-num { font-family: var(--arc-font-pixel); font-size: var(--arc-text-xs); text-align: right; }
+
+/* --- badges: icon + text on a light fill (dark text ≥ 4.5:1 on every fill) ---------- */
+
+.arc-badge {
+  display: inline-flex; align-items: center; gap: var(--arc-space-1);
+  padding: 2px var(--arc-space-2);
+  font-family: var(--arc-font-pixel);
+  font-size: var(--arc-text-xs);
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--arc-on-light);
+  background: #d9dee6;
+  border: 2px solid var(--arc-ink);
+  box-shadow: 2px 2px 0 var(--arc-ink);
+}
+.arc-badge::before { font-family: var(--arc-font-body); } /* the icon glyph */
+.arc-badge--ok   { background: var(--arc-ok); }     .arc-badge--ok::before   { content: "✔"; }
+.arc-badge--bad  { background: var(--arc-bad); }    .arc-badge--bad::before  { content: "✖"; }
+.arc-badge--warn { background: var(--arc-warn); }   .arc-badge--warn::before { content: "!"; }
+.arc-badge--info { background: var(--arc-info); }   .arc-badge--info::before { content: "i"; }
+
+/* --- toasts: icon + text, styled only (behaviour belongs to whoever shows them) ------- */
+
+.arc-toasts {                     /* stack container, bottom-right */
+  position: fixed; right: var(--arc-space-4); bottom: var(--arc-space-4); z-index: 1000;
+  display: grid; gap: var(--arc-space-3);
+  max-width: min(24rem, calc(100vw - 2 * var(--arc-space-4)));
+}
+.arc-toast {
+  display: grid; grid-template-columns: auto 1fr; align-items: start; gap: var(--arc-space-3);
+  padding: var(--arc-space-3) var(--arc-space-4);
+  font-family: var(--arc-font-body);
+  color: var(--arc-text);
+  background: var(--arc-surface);
+  border: var(--arc-border);
+  border-left: 12px solid var(--arc-info);  /* colour + the icon below */
+  box-shadow: var(--arc-bevel), var(--arc-shadow);
+  animation: arc-toast-in 240ms steps(4) both;
+}
+.arc-toast__icon {
+  display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem;
+  font-family: var(--arc-font-pixel); font-size: var(--arc-text-xs);
+  color: var(--arc-on-light); background: var(--arc-info);
+  border: 2px solid var(--arc-ink);
+}
+.arc-toast__title { font-family: var(--arc-font-pixel); font-size: var(--arc-text-xs); margin: 0 0 var(--arc-space-1); }
+.arc-toast--ok    { border-left-color: var(--arc-ok); }   .arc-toast--ok    .arc-toast__icon { background: var(--arc-ok); }
+.arc-toast--error { border-left-color: var(--arc-bad); }  .arc-toast--error .arc-toast__icon { background: var(--arc-bad); }
+.arc-toast--warn  { border-left-color: var(--arc-warn); } .arc-toast--warn  .arc-toast__icon { background: var(--arc-warn); }
+.arc-toast--loading .arc-toast__icon { animation: arc-blink 800ms steps(2) infinite; }
+@keyframes arc-toast-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes arc-blink { 50% { opacity: 0.35; } }
+
+/* --- CRT scanline overlay: purely decorative, click-through ------------------------ */
+/* Markup: <div class="arc-crt" aria-hidden="true"></div> as a child of a positioned element,
+   or with .arc-crt--screen to cover the whole viewport. Lines are dark, so text stays legible. */
+
+.arc-crt {
+  position: absolute; inset: 0; z-index: 900;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.28) 100%);
+  mix-blend-mode: multiply;
+  animation: arc-crt-roll 8s linear infinite;
+}
+.arc-crt--screen { position: fixed; }
+@keyframes arc-crt-roll { from { background-position: 0 0, 0 0; } to { background-position: 0 300px, 0 0; } }
+
+/* --- accessibility overrides ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .arc-btn, .arc-toast, .arc-toast--loading .arc-toast__icon, .arc-crt {
+    animation: none !important;
+    transition: none !important;
+  }
+  .arc-btn:active { transform: none; }
+}
+@media (forced-colors: active) {
+  .arc-crt { display: none; }
+  .arc-btn, .arc-badge, .arc-toast, .arc-panel { border-color: CanvasText; }
+}

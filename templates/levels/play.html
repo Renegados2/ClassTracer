@@ -30,18 +30,9 @@
       </nav>
     </div>
 
-    {# --- classroom (begin): the teacher's live announcement banner --- #}
+    {# --- classroom (begin): announcement styles + script (the bubble itself sits in .scene-art; modules are deferred) --- #}
     {% if user.is_student %}
     <link rel="stylesheet" href="{% static 'css/classroom.css' %}">
-    <div class="class-banner" id="class-banner" role="status" aria-live="polite" hidden
-         data-url="{% url 'classroom:feed' level.activity_id %}" data-activity="{{ level.activity_id }}"
-         data-realtime="{{ help_realtime }}" data-ws-path="/ws/help/" data-poll-seconds="{{ help_poll_seconds }}">
-      <span class="class-banner-icon" aria-hidden="true">📣</span>
-      <span class="class-banner-label">Teacher:</span>
-      <span class="class-banner-text" data-banner-text></span>
-      <span class="class-banner-meta" data-banner-meta></span>
-      <button type="button" class="secondary" data-banner-dismiss>Dismiss</button>
-    </div>
     <script type="module" src="{% static 'js/classroom/banner.js' %}"></script>
     {% endif %}
     {# --- classroom (end) --- #}
@@ -61,6 +52,19 @@
         <canvas id="scene-canvas" width="112" height="56" role="img" aria-label="The teacher at a desk"></canvas>
         <button type="button" class="code-btn" id="btn-code" aria-pressed="false" title="Show and edit your program as Python">&lt;/&gt;</button>
         {% if user.is_student %}<button type="button" class="teacher-hotspot" id="btn-help" title="Ask your teacher for help"><span class="sr-only">Ask your teacher for help</span><span class="hotspot-hint" aria-hidden="true">Ask for help</span></button>{% endif %}
+        {# --- classroom (begin): the announcement pops out of the teacher's head as a speech bubble --- #}
+        {% if user.is_student %}
+        <div class="class-banner class-bubble" id="class-banner" role="status" aria-live="polite" hidden
+             data-url="{% url 'classroom:feed' level.activity_id %}" data-activity="{{ level.activity_id }}"
+             data-realtime="{{ help_realtime }}" data-ws-path="/ws/help/" data-poll-seconds="{{ help_poll_seconds }}">
+          <span class="class-banner-icon" aria-hidden="true">📣</span>
+          <span class="class-banner-label">Teacher:</span>
+          <span class="class-banner-text" data-banner-text></span>
+          <span class="class-banner-meta" data-banner-meta></span>
+          <button type="button" class="secondary" data-banner-dismiss>Dismiss</button>
+        </div>
+        {% endif %}
+        {# --- classroom (end) --- #}
       </div>
       {% if user.is_student %}<section class="help-chat" id="help-chat" aria-label="Chat with your teacher" hidden></section>{% endif %}
     </div>

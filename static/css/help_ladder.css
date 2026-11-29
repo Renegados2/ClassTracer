@@ -1,17 +1,17 @@
 /* Hint ladder panel on the game screen (static/js/help/ladder.js). Loaded by that module. */
 .help-ladder {
-  background: var(--card); border: 2px solid var(--line); border-radius: var(--radius);
+  background: var(--card); border: 3px solid var(--px); box-shadow: 3px 3px 0 var(--px);
   padding: 0.5rem 0.6rem; font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.4rem;
 }
 .help-ladder p { margin: 0; }
 .ladder-original summary { cursor: pointer; color: var(--muted); }
 .ladder-original summary::before { content: "⚠ "; }
 .ladder-original-text {
-  margin-top: 0.3rem; padding: 0.3rem 0.4rem; background: #f4efe3; border-radius: 4px;
+  margin-top: 0.3rem; padding: 0.3rem 0.4rem; background: #e9e2d2; border: 2px solid var(--px);
   font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; white-space: pre-wrap;
 }
 /* The hint is marked with an icon and a label as well as the border colour. */
-.ladder-hint { border-left: 4px solid #e0a800; padding-left: 0.5rem; }
+.ladder-hint { border-left: 4px solid var(--orange); padding-left: 0.5rem; }
 .ladder-hint-source { font-weight: 700; }
 .ladder-hint-source::before { content: "💡 "; }
 .ladder-note { color: var(--muted); }

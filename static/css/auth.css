@@ -1,0 +1,64 @@
+/* Login: the game's conveyor belts, running vertically top to bottom behind the card.
+   Pure CSS. Belts are decorative (aria-hidden) and stand still with prefers-reduced-motion. */
+
+
+.auth-scene {
+  position: relative; overflow: hidden;
+  min-height: calc(100vh - 2.6rem); /* below the top bar */
+  display: grid; place-items: center; padding: 2rem 1rem;
+}
+
+/* --- belts -------------------------------------------------------------- */
+.belts { position: absolute; inset: 0; pointer-events: none; }
+.belt {
+  position: absolute; top: 0; bottom: 0; width: 3.4rem; overflow: hidden;
+  /* the game's striped track (game.css .track), turned vertical */
+  background: repeating-linear-gradient(180deg, #39424e 0 10px, #333b47 10px 20px);
+  border-left: 4px solid var(--px); border-right: 4px solid var(--px); /* rails */
+  box-shadow: 4px 0 0 rgb(26 16 38 / 0.45);
+  animation: belt-surface var(--speed) linear infinite;
+  animation-delay: var(--delay);
+}
+.belt.left.outer { left: 6%; }
+.belt.left.inner { left: calc(6% + 5rem); }
+.belt.right.inner { right: calc(6% + 5rem); }
+.belt.right.outer { right: 6%; }
+
+.belt-run {
+  display: flex; flex-direction: column; align-items: center; gap: 1.6rem; padding: 0.8rem 0;
+  animation: belt-run var(--speed) linear infinite;
+  animation-delay: var(--delay);
+}
+/* The run holds its boxes six times: sliding by half its height (3 copies) loops seamlessly. */
+@keyframes belt-run { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+@keyframes belt-surface { from { background-position-y: 0; } to { background-position-y: 400px; } }
+
+/* A value box, like the game's tape cells (game.css .cell). */
+.belt-cell {
+  min-width: 1.9rem; height: 1.7rem; padding: 0 0.3rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #f4efe3; color: #1f2430; border: 2px solid var(--px); box-shadow: 0 3px 0 #b9ae95;
+  font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem;
+}
+
+/* --- the card ---------------------------------------------------------- */
+/* The card is the theme's parchment card (main.css) with a gradient frame (frames only, CLAUDE.md §6). */
+.auth-card {
+  position: relative; z-index: 1; width: 100%;
+  border: 6px solid transparent; border-image: var(--grad-frame) 1;
+  box-shadow: 8px 8px 0 var(--px);
+}
+.auth-card h1 { text-align: center; }
+.auth-card h1::before { content: "▶ "; color: var(--orange); }
+.auth-card button[type="submit"] { width: 100%; margin-top: 0.3rem; }
+
+@media (max-width: 700px) {
+  .belt.inner { display: none; }
+  .belt.left.outer { left: 0.5rem; }
+  .belt.right.outer { right: 0.5rem; }
+  .belt { width: 2.6rem; opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .belt, .belt-run { animation: none; }
+}

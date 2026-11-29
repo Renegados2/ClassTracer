@@ -1,12 +1,18 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Sign up · ClassTracer{% endblock %}
-{% block content %}
-<section class="card narrow">
-  <h1>Create a student account</h1>
-  <form method="post">{% csrf_token %}
-    {{ form.as_div }}
-    <button type="submit">Sign up</button>
-  </form>
-  <p class="muted">Teachers: ask an administrator for a teacher account.</p>
-</section>
+{% block head %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block main %}
+<main class="auth-scene">
+  {% include "accounts/_belts.html" %}
+  <section class="card narrow auth-card">
+    <h1>Create a student account</h1>
+    <form method="post">{% csrf_token %}
+      {{ form.as_div }}
+      <button type="submit">Sign up</button>
+    </form>
+    <p class="muted">Teachers: ask an administrator for a teacher account.</p>
+  </section>
+</main>
 {% endblock %}

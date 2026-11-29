@@ -1,12 +1,18 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Log in · ClassTracer{% endblock %}
-{% block content %}
-<section class="card narrow">
-  <h1>Log in</h1>
-  <form method="post">{% csrf_token %}
-    {{ form.as_div }}
-    <button type="submit">Log in</button>
-  </form>
-  <p class="muted">New student? <a href="{% url 'accounts:signup' %}">Create an account</a>.</p>
-</section>
+{% block head %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block main %}
+<main class="auth-scene">
+  {% include "accounts/_belts.html" %}
+  <section class="card narrow auth-card">
+    <h1>Log in</h1>
+    <form method="post">{% csrf_token %}
+      {{ form.as_div }}
+      <button type="submit">Log in</button>
+    </form>
+    <p class="muted">New student? <a href="{% url 'accounts:signup' %}">Create an account</a>.</p>
+  </section>
+</main>
 {% endblock %}

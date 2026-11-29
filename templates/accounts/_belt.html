@@ -1,0 +1,4 @@
+{# One vertical conveyor belt. Each character of `values` is a box; the run holds them six times (taller than any screen), so sliding by half loops seamlessly. #}
+<div class="belt {{ side }}" style="--speed: {{ speed }}; --delay: {{ delay }};">
+  <div class="belt-run">{% for _ in "abcdef" %}{% for v in values %}<span class="belt-cell">{{ v }}</span>{% endfor %}{% endfor %}</div>
+</div>

@@ -3,11 +3,11 @@
 body.game-page { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 body.game-page .messages { display: none; }
 
-.game { flex: 1; min-height: 0; display: grid; grid-template-columns: 210px 1fr; }
+.game { flex: 1; min-height: 0; display: grid; grid-template-columns: 210px 1fr; gap: 6px; padding: 6px; }
 
 /* --- palette ------------------------------------------------------------ */
-.palette { background: #232a35; color: #e8ecf1; padding: 0.75rem; overflow-y: auto; transition: background 0.15s; }
-.palette h2 { margin: 0 0 0.6rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
+.palette { background: var(--stage-2); color: var(--ink); padding: 0.75rem; overflow-y: auto; transition: background 0.15s; border: 4px solid var(--px); }
+.palette h2 { margin: 0 0 0.8rem; font-size: 0.65rem; color: var(--yellow); }
 .palette-items { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
 .palette-item { cursor: grab; user-select: none; }
 .palette-hint { font-size: 0.75rem; opacity: 0.6; margin-top: 1rem; }
@@ -19,14 +19,15 @@ body.game-page .messages { display: none; }
   grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas: "toolbar toolbar" "work scene" "work vars" "tapes tapes";
-  background: #f6f4ef;
+  background: var(--stage); color: var(--ink); border: 4px solid var(--px);
 }
 .stage-toolbar { grid-area: toolbar; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.stage-toolbar h1 { margin: 0; font-size: 1.2rem; }
+.stage-toolbar h1 { margin: 0; font-size: 0.85rem; text-shadow: 2px 2px 0 var(--px); }
 .stage-toolbar .back { font-size: 0.85rem; text-decoration: none; }
 .controls { display: flex; gap: 0.4rem; align-items: center; margin-left: auto; }
-.ctl { min-width: 5.5rem; }
-.ctl.play { background: var(--ok); border-color: #23784a; }
+.ctl { min-width: 5rem; font-size: 0.55rem; padding: 0.55rem 0.6rem; box-shadow: 3px 3px 0 var(--px); }
+.ctl.play { background: var(--ok); color: #fff; }
+.ctl.play:hover { background: #3cbf78; color: #fff; }
 .speed { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 0.3rem; }
 .level-nav a { margin-left: 0.6rem; font-size: 0.9rem; }
 
@@ -36,8 +37,8 @@ body.game-page .messages { display: none; }
 .play-area { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: var(--radius); }
 .workspace {
   flex: 1; min-height: 0; overflow: auto; border-radius: var(--radius);
-  background-color: #fff; border: 1px solid var(--line);
-  background-image: radial-gradient(#e3ded3 1px, transparent 1px); background-size: 16px 16px;
+  background-color: #1f2630; border: 3px solid var(--px);
+  background-image: radial-gradient(#3a4452 1.5px, transparent 1.5px); background-size: 16px 16px;
 }
 .ws-canvas { position: relative; min-width: 100%; min-height: 100%; }
 .stack { position: absolute; display: flex; flex-direction: column; align-items: flex-start; }
@@ -47,7 +48,7 @@ body.game-page .messages { display: none; }
   background: #c0392b; color: #fff; font-weight: 700; font-size: 0.85rem; padding: 0.35rem 0.9rem 0.45rem 0.6rem;
   border-radius: 14px 14px 4px 4px; cursor: grab; user-select: none; box-shadow: 0 2px 0 rgb(0 0 0 / 0.2);
 }
-.snap-indicator { position: absolute; width: 8rem; height: 4px; border-radius: 2px; background: var(--accent); pointer-events: none; }
+.snap-indicator { position: absolute; width: 8rem; height: 4px; background: var(--yellow); pointer-events: none; }
 
 .play-area.flash-error { animation: flash-error 1.1s ease-out; }
 @keyframes flash-error {
@@ -73,7 +74,10 @@ body.game-page .messages { display: none; }
 .block-remove {
   margin-left: auto; padding: 0 0.35rem; line-height: 1.2; font-size: 0.9rem;
   background: transparent; border: 0; color: inherit; opacity: 0; cursor: pointer;
+  font-family: inherit; box-shadow: none;
 }
+.block-remove:hover { background: transparent; color: inherit; }
+.block-remove:active { transform: none; box-shadow: none; }
 .block-row:hover > .block-remove, .block-remove:focus { opacity: 0.8; }
 .block .stmt-list { margin: 0 0 0 1rem; padding: 0.3rem; min-height: 2rem; background: rgb(255 255 255 / 0.85); border-radius: 0 4px 4px 0; }
 .block-foot { height: 0.5rem; }
@@ -95,15 +99,15 @@ body.game-page .messages { display: none; }
 
 .stmt-list { display: flex; flex-direction: column; gap: 0.3rem; }
 .stmt-list.root { min-width: 9rem; }
-.placeholder { color: var(--muted); font-size: 0.8rem; padding: 0.4rem; border: 2px dashed #d5cfc2; border-radius: 6px; }
-.placeholder.hover { border-color: var(--accent); color: var(--accent); }
-.drop-indicator { height: 4px; border-radius: 2px; background: var(--accent); }
+.placeholder { color: var(--muted); font-size: 0.8rem; padding: 0.4rem; border: 2px dashed #4a5462; }
+.placeholder.hover { border-color: var(--yellow); color: var(--yellow); }
+.drop-indicator { height: 4px; background: var(--yellow); }
 
 .slot { display: inline-flex; min-width: 2.2rem; min-height: 1.5rem; border-radius: 99px; align-items: center; }
 .slot.empty { background: rgb(0 0 0 / 0.25); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.3); }
 .slot.hover { outline: 2px solid #fff; background: rgb(255 255 255 / 0.4); }
 
-.param { font-size: 0.8rem; border: 0; border-radius: 4px; padding: 0.1rem 0.3rem; color: var(--ink); background: #fff; }
+.param { font-size: 0.8rem; border: 0; border-radius: 0; padding: 0.1rem 0.3rem; color: #1f2430; background: #fff; box-shadow: none; }
 .param-number { width: 4.5rem; }
 
 /* --- scene (top-right) -------------------------------------------------- */
@@ -112,7 +116,7 @@ body.game-page .messages { display: none; }
 .scene-art canvas {
   display: block; width: 100%; height: auto; aspect-ratio: 2 / 1;
   image-rendering: pixelated; image-rendering: crisp-edges;
-  border-radius: var(--radius); border: 3px solid #39424e;
+  border: 4px solid var(--px);
 }
 .code-btn {
   position: absolute; left: 3%; top: 54%;
@@ -160,7 +164,7 @@ body.game-page .messages { display: none; }
 }
 
 .vars { grid-area: vars; min-height: 0; overflow: auto; font-size: 0.8rem; }
-.vars h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 0.3rem; }
+.vars h2 { font-size: 0.6rem; color: var(--yellow); margin: 0 0 0.5rem; }
 .vars dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; margin: 0; font-family: ui-monospace, Consolas, monospace; }
 .vars dt { font-weight: 700; }
 .vars dd { margin: 0; }
@@ -168,7 +172,7 @@ body.game-page .messages { display: none; }
 /* --- tapes (bottom) ----------------------------------------------------- */
 .tapes {
   grid-area: tapes; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.5rem;
-  max-height: 34vh; overflow-y: auto; padding: 0.5rem; background: #2b3340; border-radius: var(--radius);
+  max-height: 34vh; overflow-y: auto; padding: 0.5rem; background: var(--stage-2); border: 3px solid var(--px);
 }
 .tape-side { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; justify-content: center; }
 .tape-row { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex-wrap: wrap; }
@@ -183,7 +187,7 @@ body.game-page .messages { display: none; }
 .track-empty { color: #8b98a5; font-size: 0.75rem; align-self: center; padding: 0 0.4rem; }
 .cell {
   flex: none; min-width: 1.9rem; height: 1.7rem; padding: 0 0.3rem; display: inline-flex; align-items: center; justify-content: center;
-  background: #f4efe3; color: var(--ink); border-radius: 3px; font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem;
+  background: #f4efe3; color: #1f2430; border-radius: 0; font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem;
   box-shadow: 0 2px 0 #b9ae95; max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .cell.next { outline: 2px solid #f2c94c; }
@@ -199,11 +203,11 @@ body.game-page .messages { display: none; }
 /* --- code view ------------------------------------------------------- */
 .codeview { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.4rem; }
 .codeview[hidden], .workspace[hidden] { display: none; }
-.code-error { background: #fbe4e4; color: #8a1f1f; border: 1px solid #e7b3b3; border-radius: 6px; padding: 0.45rem 0.7rem; font-size: 0.85rem; }
+.code-error { background: #fbe0e0; color: #8a1f1f; border: 3px solid var(--px); padding: 0.45rem 0.7rem; font-size: 0.85rem; }
 .code-editor {
   --lh: 1.5rem;
   position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden;
-  background: #1f2933; border-radius: var(--radius); border: 1px solid #39424e;
+  background: #1f2933; border: 3px solid var(--px);
   font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem;
 }
 .code-gutter {
@@ -239,27 +243,28 @@ body.game-page .messages { display: none; }
 /* The teacher sprite is drawn at x 36-52, y 12-30 of the 112x56 canvas. */
 .teacher-hotspot {
   position: absolute; left: 31.5%; top: 19%; width: 16.5%; height: 36%;
-  background: transparent; border: 2px dashed transparent; border-radius: 6px; padding: 0; cursor: pointer;
+  background: transparent; border: 2px dashed transparent; padding: 0; cursor: pointer; box-shadow: none;
 }
+.teacher-hotspot:hover, .teacher-hotspot:active { background: transparent; transform: none; box-shadow: none; }
 .teacher-hotspot:hover, .teacher-hotspot:focus-visible { border-color: #f2c94c; outline: none; }
 .hotspot-hint {
   position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); white-space: nowrap;
-  font-size: 0.7rem; font-weight: 700; background: #1f2933; color: #f2c94c; padding: 0.1rem 0.4rem;
+  font-family: var(--font-pixel); font-size: 0.5rem; line-height: 1.6; background: #1f2933; color: #f2c94c; padding: 0.1rem 0.4rem;
   opacity: 0; pointer-events: none; transition: opacity 0.15s;
 }
 .teacher-hotspot:hover .hotspot-hint, .teacher-hotspot:focus-visible .hotspot-hint { opacity: 1; }
 .teacher-hotspot[data-status="pending"], .teacher-hotspot[data-status="active"] { cursor: default; }
-.help-chat { background: var(--card); border: 2px solid #3b6ea5; border-radius: var(--radius); padding: 0.5rem 0.6rem; }
-.help-chat[data-status="pending"] { border-color: #e0a800; }
+.help-chat { background: var(--card); border: 3px solid var(--px); box-shadow: 3px 3px 0 var(--px); padding: 0.5rem 0.6rem; }
+.help-chat[data-status="pending"] { background: #fff1d6; }
 .help-chat .chat-log { max-height: 150px; }
 
 /* Practice rounds and stars (static/js/game/practice.js) */
-.practice { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.practice { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 2px dashed #4a5462; }
 .practice p { margin: 0.25rem 0; }
 .practice-stars { font-family: var(--font-pixel, inherit); }
 .practice-star-icons { color: #ffd34d; letter-spacing: 0.1em; margin-right: 0.2rem; }
 .practice-label { font-weight: 700; color: var(--muted); }
 .practice-tape code { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 .practice-result.passed::before, .practice-result.failed::before { content: none; }
-.practice-btn { margin: 0.3rem 0.3rem 0 0; font-size: 0.75rem; }
+.practice-btn { margin: 0.4rem 0.4rem 0 0; font-size: 0.55rem; padding: 0.4rem 0.55rem; box-shadow: 2px 2px 0 var(--px); }
 .practice-error { color: #ff8a80; }

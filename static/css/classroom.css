@@ -27,3 +27,41 @@
 .ct-chat li.from-student { margin-right: 3rem; }
 .ct-chat-who { font-weight: 700; margin-right: 0.5rem; }
 .ct-chat p { margin: 0.25rem 0 0; }
+
+/* The announcement as a speech bubble popping out of the teacher's head (play screen).
+   It sits in .scene-art; the teacher's head is drawn at x 36-52, y 12-22 of the 112x56 canvas
+   (scene.js), so the bubble starts right of the head (49%) and its tail points at the mouth.
+   It floats over what is below the scene; "Dismiss" closes it. Meaning comes from the
+   icon + "Teacher:" label, not colour. */
+.class-banner.class-bubble {
+  position: absolute; left: 49%; right: 2%; top: 22%; z-index: 20;
+  display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.4rem; align-items: start;
+  margin: 0; padding: 0.45rem 0.55rem;
+  font-family: var(--arc-font-body, system-ui, sans-serif); font-size: 0.85rem; line-height: 1.35;
+  color: var(--arc-on-light, #1f2430); background: #f4efe3;
+  border: 3px solid var(--arc-ink, #1a1026); border-radius: 0;
+  box-shadow: 4px 4px 0 var(--arc-ink, #1a1026);
+  transform-origin: 0 0.9rem;
+  animation: bubble-pop 280ms steps(4) both;
+}
+.class-bubble[hidden] { display: none; }
+/* Pixel tail: an ink triangle with a parchment one on top, pointing left at the mouth. */
+.class-bubble::before, .class-bubble::after {
+  content: ""; position: absolute; top: 0.5rem; width: 0; height: 0;
+  border-style: solid; border-color: transparent;
+}
+.class-bubble::before { left: -14px; border-width: 7px 14px 7px 0; border-right-color: var(--arc-ink, #1a1026); }
+.class-bubble::after  { left: -9px; top: calc(0.5rem + 3px); border-width: 4px 9px 4px 0; border-right-color: #f4efe3; }
+.class-bubble .class-banner-icon { grid-row: span 2; font-size: 1rem; line-height: 1; }
+.class-bubble .class-banner-label {
+  font-family: var(--arc-font-pixel, monospace); font-size: 0.5rem; line-height: 1.6;
+  text-transform: uppercase; font-weight: 400;
+}
+.class-bubble .class-banner-text { grid-column: 2; overflow-wrap: anywhere; max-height: 8.5rem; overflow-y: auto; }
+.class-bubble .class-banner-meta { grid-column: 1 / -1; font-size: 0.75rem; color: #5a5148; opacity: 1; } /* 6.6:1 */
+.class-bubble button[data-banner-dismiss] {
+  grid-column: 1 / -1; justify-self: end;
+  font-size: 0.5rem; padding: 0.25rem 0.4rem; box-shadow: 2px 2px 0 var(--arc-ink, #1a1026);
+}
+@keyframes bubble-pop { from { transform: scale(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .class-bubble { animation: none; } }
