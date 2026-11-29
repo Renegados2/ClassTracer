@@ -349,11 +349,6 @@ export class Workspace {
     return id ? this.canvas.querySelector(`.block[data-id="${CSS.escape(id)}"]`) : null;
   }
 
-  // Client rects of every stack, so DUM-E can walk around them.
-  obstacles() {
-    return [...this.canvas.querySelectorAll(":scope > .stack")].map((s) => s.getBoundingClientRect());
-  }
-
   // --- DUM-E's kick: remove one block, and put it back on undo -------------
 
   // Remove the block (with what's inside it) and return a record for restore().

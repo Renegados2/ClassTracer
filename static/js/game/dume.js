@@ -1,7 +1,7 @@
 // DUM-E, the tutor robot: a pixel-art sprite that lives in the playing area.
 //
 // State machine (one state at a time, advanced every animation frame):
-//   idle ──(timer)──▶ walking ──(arrived)──▶ idle          wanders between free spots
+//   idle ──(timer)──▶ walking ──(arrived)──▶ idle          wanders freely, over blocks too
 //   idle/walking ──say()──▶ reacting ──▶ idle             a little hop when he talks
 //   kick(id): going_to_edge ─▶ climbing ─▶ kicking ─▶ returning ─▶ walking ─▶ idle
 //     going_to_edge  walk to the top corner of the nearest side edge
@@ -9,15 +9,33 @@
 //     kicking        wind up and kick (calls onKick once: the block flies out)
 //     returning      climb back up, hop inside, walk off to a free spot
 //
+// He lives in an overlay layer (.dume-layer) above the playfield, its blocks and its frame.
+// The layer ignores the pointer, so blocks under him can still be dragged and clicked. The
+// only exception is DUM-E himself during a kick (click him to skip), and even then not while
+// a block is being dragged.
+//
+// Coordinates are relative to the playfield (x/y = middle of his feet). They are rescaled
+// when the playfield resizes. Sprite pixels are a whole number of device pixels, also when
+// the browser is zoomed.
+//
 // Everything runs on requestAnimationFrame and never blocks input. skip() jumps to
-// the end of a kick (the kick still happens). The sprite ignores the pointer except
-// during a kick, when clicking him skips.
+// the end of a kick (the kick still happens).
 
-const PX = 3; // screen pixels per sprite pixel
 const SW = 16; // sprite size in sprite pixels
 const SH = 19;
-const W = SW * PX;
-const H = SH * PX;
+const CSS_PX = 3; // wanted CSS pixels per sprite pixel (at 100% zoom)
+// Current scale: PX CSS pixels per sprite pixel, chosen so PX * devicePixelRatio is an integer.
+let DPR = 1;
+let PX = CSS_PX;
+let W = SW * PX;
+let H = SH * PX;
+function rescale() {
+  DPR = window.devicePixelRatio || 1;
+  PX = Math.max(1, Math.round(CSS_PX * DPR)) / DPR;
+  W = SW * PX;
+  H = SH * PX;
+}
+const snap = (v) => Math.round(v * DPR) / DPR; // align to the device pixel grid
 const SPEED = { walk: 55, rush: 190, climb: 120 }; // px per second
 
 const HEAD = [
@@ -60,7 +78,6 @@ const EYES = { happy: "#3ddc84", neutral: "#4fc3f7", worried: "#ff6b6b", thinkin
 
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -71,7 +88,7 @@ function el(tag, className, text) {
 
 export class Dume {
   constructor({ area, workspace, onKick, onMissionEnd }) {
-    this.area = area; // positioned container covering the playing area
+    this.area = area; // the playfield (positioned); DUM-E's overlay layer covers it
     this.workspace = workspace;
     this.onKick = onKick; // (blockId, direction) => void
     this.onMissionEnd = onMissionEnd || (() => {});
@@ -94,10 +111,22 @@ export class Dume {
     new ResizeObserver(() => {
       this.bubbleSize = { w: this.bubble.offsetWidth, h: this.bubble.offsetHeight };
     }).observe(this.bubble);
-    area.append(this.el, this.bubble);
+    this.layer = el("div", "dume-layer");
+    this.layer.append(this.el, this.bubble);
+    area.append(this.layer);
 
+    // Never catch a drag: while one is in progress the whole layer lets the pointer through.
+    // Capture phase, because the workspace stops dragstart from bubbling.
+    const dragging = (on) => () => this.layer.classList.toggle("dragging", on);
+    document.addEventListener("dragstart", dragging(true), true);
+    document.addEventListener("dragend", dragging(false), true);
+    document.addEventListener("drop", dragging(false), true);
+
+    rescale();
+    this.applyScale();
     this.x = 40 + W / 2;
     this.y = this.size().h - 12;
+    this.areaSize = this.size(); // checked every frame, see onResize()
     this.facing = 1;
     this.mood = "neutral";
     this.talking = false;
@@ -112,11 +141,46 @@ export class Dume {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       this.clock += dt;
+      if ((window.devicePixelRatio || 1) !== DPR) {
+        rescale(); // browser zoom changed
+        this.applyScale();
+      }
+      // Checked here, not with a ResizeObserver: that fires after this frame's update has
+      // already clamped him to the new size, which would lose his relative position.
+      const size = this.size();
+      if (size.w !== this.areaSize.w || size.h !== this.areaSize.h) this.onResize();
       this.update(dt);
       this.draw();
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+  }
+
+  applyScale() {
+    this.canvas.style.width = `${W}px`;
+    this.canvas.style.height = `${H}px`;
+  }
+
+  // Keep his spot in the same place relative to the playfield when it resizes.
+  // A resize usually comes as a burst (the layout reflows over a few frames). Remember where
+  // he was, as fractions of the playfield, when the burst started, and place him from that
+  // each time, so clamping to an in-between size never moves him for good.
+  onResize() {
+    const before = this.areaSize;
+    const now = this.size();
+    if (!now.w || !now.h) return; // hidden for a moment: keep the last real size
+    this.areaSize = now;
+    if (!before.w || !before.h || this.mission) return;
+    if (!this.anchor) {
+      const rel = (p) => p && { fx: p.x / before.w, fy: p.y / before.h };
+      this.anchor = { me: rel(this), target: rel(this.data?.target) };
+    }
+    clearTimeout(this.anchorTimer);
+    this.anchorTimer = setTimeout(() => (this.anchor = null), 400);
+    const abs = (r) => ({ x: r.fx * now.w, y: r.fy * now.h });
+    ({ x: this.x, y: this.y } = abs(this.anchor.me));
+    if (this.anchor.target && this.data?.target) this.data.target = abs(this.anchor.target);
+    this.keepInside(now.w, now.h);
   }
 
   get busy() {
@@ -147,7 +211,7 @@ export class Dume {
     if (!this.mission && (this.state === "idle" || this.state === "walking") && !reducedMotion()) this.enter("reacting");
   }
 
-  // In code view there are no blocks to walk around: sit in the bottom-right corner.
+  // In code view he would cover the text being typed: sit in the bottom-right corner.
   park(on) {
     this.parked = on;
     if (this.mission) this.skip();
@@ -166,11 +230,11 @@ export class Dume {
     this.enter("going_to_edge");
   }
 
-  // Jump to the end of the kick sequence: the kick happens, DUM-E stands somewhere free.
+  // Jump to the end of the kick sequence: the kick happens, DUM-E stands somewhere nearby.
   skip() {
     if (!this.mission) return;
     this.doKick();
-    const spot = this.parked ? this.corner() : this.freeSpot(Infinity);
+    const spot = this.parked ? this.corner() : this.randomSpot(Infinity);
     this.x = spot.x;
     this.y = spot.y;
     this.endMission();
@@ -192,14 +256,13 @@ export class Dume {
     switch (this.state) {
       case "idle": {
         this.data.wait -= dt;
-        // Blocks moved under him? Step aside straight away.
-        if (!this.parked && (this.data.wait <= 0 || (this.t > 0.5 && this.blocked(this.x, this.y)))) {
+        if (!this.parked && this.data.wait <= 0) {
           this.t = 0;
           if (reducedMotion()) {
             this.data.wait = 4;
             break;
           }
-          const target = this.freeSpot(260);
+          const target = this.randomSpot(260);
           if (Math.hypot(target.x - this.x, target.y - this.y) > 4) this.enter("walking", { target });
           else this.data.wait = 2;
         }
@@ -238,7 +301,7 @@ export class Dume {
         } else if (phase === "in") {
           if (this.moveTo(this.edge("top"), SPEED.rush, dt)) {
             this.endMission();
-            this.enter("walking", { target: this.parked ? this.corner() : this.freeSpot(Infinity) });
+            this.enter("walking", { target: this.parked ? this.corner() : this.randomSpot(Infinity) });
           }
         }
         break;
@@ -307,52 +370,23 @@ export class Dume {
     return clamp(row.top + row.height / 2 - a.top + H / 2, H, this.size().h);
   }
 
-  spriteRect(x, y) {
-    return { left: x - W / 2, right: x + W / 2, top: y - H, bottom: y };
-  }
-
-  obstacles() {
-    const a = this.area.getBoundingClientRect();
-    return this.workspace.obstacles().map((r) => ({
-      left: r.left - a.left - 6,
-      right: r.right - a.left + 6,
-      top: r.top - a.top - 6,
-      bottom: r.bottom - a.top + 6,
-    }));
-  }
-
-  blocked(x, y, obstacles = this.obstacles()) {
-    const me = this.spriteRect(x, y);
-    return obstacles.some((o) => overlaps(me, o));
-  }
-
   keepInside(w, h) {
     if (this.mission) return;
     this.x = clamp(this.x, W / 2, Math.max(W / 2, w - W / 2));
     this.y = clamp(this.y, H, Math.max(H, h));
   }
 
-  // A random spot where DUM-E doesn't overlap any block, preferring ones he can walk
-  // to in a straight line without crossing blocks.
-  freeSpot(maxDist) {
+  // A random spot inside the playfield, at most maxDist away. He walks straight there,
+  // over blocks and belts: his layer never blocks the pointer.
+  randomSpot(maxDist) {
     const { w, h } = this.size();
-    const obstacles = this.obstacles();
-    let fallback = null;
     if (w < W + 12 || h < H + 12) return { x: this.x, y: this.y };
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 20; i++) {
       const x = W / 2 + 6 + Math.random() * (w - W - 12);
       const y = H + 6 + Math.random() * (h - H - 12);
-      if (this.blocked(x, y, obstacles)) continue;
-      const dist = Math.hypot(x - this.x, y - this.y);
-      let clear = true;
-      for (let s = 1; s < 12 && clear; s++) {
-        const f = s / 12;
-        clear = !this.blocked(this.x + (x - this.x) * f, this.y + (y - this.y) * f, obstacles);
-      }
-      if (clear && dist <= maxDist) return { x, y };
-      fallback = fallback || { x, y };
+      if (Math.hypot(x - this.x, y - this.y) <= maxDist) return { x, y };
     }
-    return fallback || { x: this.x, y: this.y };
+    return { x: this.x, y: this.y };
   }
 
   // --- drawing -------------------------------------------------------------
@@ -393,20 +427,28 @@ export class Dume {
     let bob = 0;
     if (this.state === "reacting") bob = -Math.sin(Math.min(1, this.t / 0.6) * Math.PI) * 10;
     else if (this.state === "idle" && this.talking) bob = Math.floor(this.clock * 4) % 2 ? -2 : 0;
-    this.el.style.transform = `translate(${Math.round(this.x - W / 2)}px, ${Math.round(this.y - H + bob)}px)`;
+    this.el.style.transform = `translate(${snap(this.x - W / 2)}px, ${snap(this.y - H + bob)}px)`;
     this.canvas.style.transform = this.facing < 0 ? "scaleX(-1)" : "";
     this.placeBubble();
   }
 
-  // The speech bubble floats above DUM-E (below him near the top), kept inside the area.
+  // The speech bubble floats above DUM-E (below him near the top). It stays inside the
+  // playfield and the window, also while he hangs outside the border for a kick.
   placeBubble() {
     const { w, h } = this.size();
     const { w: bw, h: bh } = this.bubbleSize;
-    const left = clamp(this.x - bw / 2, 4, Math.max(4, w - bw - 4));
+    const a = this.area.getBoundingClientRect();
+    const view = document.documentElement;
+    // Allowed box, in playfield coordinates: the playfield intersected with the viewport.
+    const minX = Math.max(0, -a.left) + 4;
+    const maxX = Math.max(minX, Math.min(w, view.clientWidth - a.left) - bw - 4);
+    const minY = Math.max(0, -a.top) + 4;
+    const maxY = Math.max(minY, Math.min(h, view.clientHeight - a.top) - bh - 4);
+    const left = clamp(this.x - bw / 2, minX, maxX);
     let top = this.y - H - bh - 12;
-    const below = top < 4;
-    if (below) top = clamp(this.y + 12, 4, Math.max(4, h - bh - 4));
-    this.bubble.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    const below = top < minY;
+    top = below ? clamp(this.y + 12, minY, maxY) : Math.min(top, maxY);
+    this.bubble.style.transform = `translate(${snap(left)}px, ${snap(top)}px)`;
     this.bubble.style.setProperty("--tail", `${Math.round(clamp(this.x - left, 14, Math.max(14, bw - 14)))}px`);
     this.bubble.classList.toggle("below", below);
   }
