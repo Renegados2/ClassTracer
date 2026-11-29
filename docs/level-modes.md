@@ -7,7 +7,8 @@ settings. Code: `apps/levels/modes/`.
 |---|---|
 | `default` | Build a block program that fills the output tapes. Unchanged behaviour; `mode_config` is `{}`. |
 | `dummy` | Framework demo: type one answer, compared with the teacher's. Offered in the editor only with `DEBUG` on. |
-| `fill_condition`, `fix_bug`, `predict_output`, `convert_construct` | Planned. Valid model choices, but not registered: saving a level with one is refused. |
+| `convert_construct` | Rewrite the teacher's working snippet with another construct (`while`/`for`/`if`; `for` = the `repeat` block). Config: `snippet`, `source`, `target`, `test_cases` (level-JSON tape shape; the level's own tapes are always test 1). Correct = every test passes **and** an `ast` check finds the target and no source, so the unchanged original fails. Outcomes `not_equivalent` → `WRONG_OUTPUT`, `wrong_construct` → `INVALID_PROGRAM` (no dedicated ErrorType yet). |
+| `fill_condition`, `fix_bug`, `predict_output` | Planned. Valid model choices, but not registered: saving a level with one is refused. |
 
 ## What a mode provides (`Mode` in `base.py`)
 
