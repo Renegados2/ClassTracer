@@ -16,12 +16,14 @@ from datetime import timedelta
 from pathlib import Path
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.activities import demo_data as D
+from apps.activities.demo_modes import MODE_ACTIVITIES
 from apps.activities.models import Activity, Enrollment
 from apps.analytics.models import Attempt
 from apps.analytics.services import record_attempt, refresh_progress, unlocked_level_ids
@@ -31,6 +33,7 @@ from apps.engine.pycode import from_python
 from apps.help import services as help_services
 from apps.help.models import ChatMessage, HelpRequest
 from apps.levels.models import Level
+from apps.levels.modes import get_mode
 from apps.levels.schema import load_level_file, validate_level
 
 EXAMPLES = Path(settings.BASE_DIR) / "docs" / "examples" / "levels"
@@ -59,6 +62,7 @@ class Command(BaseCommand):
             users = self._users()
             demo = self._original_demo(users)
             activities = [self._activity(spec, users) for spec in D.ACTIVITIES]
+            mode_activities = [self._activity(spec, users) for spec in MODE_ACTIVITIES]
             played = sum(self._play(activity, spec, users) for activity, spec in zip(activities, D.ACTIVITIES))
             chats = self._help(users)
 
@@ -67,6 +71,9 @@ class Command(BaseCommand):
         self.stdout.write(f"  {demo.title}: join code {demo.join_code}")
         for activity, spec in zip(activities, D.ACTIVITIES):
             self.stdout.write(f"  [{spec['difficulty']:<6}] {activity.title} ({activity.owner.username}): "
+                              f"{activity.levels.count()} levels, {activity.enrollments.count()} students, join code {activity.join_code}")
+        for activity, spec in zip(mode_activities, MODE_ACTIVITIES):
+            self.stdout.write(f"  [{spec['levels'][0]['mode']}] {activity.title} ({activity.owner.username}): "
                               f"{activity.levels.count()} levels, {activity.enrollments.count()} students, join code {activity.join_code}")
         self.stdout.write(f"  {played} simulated attempts, {chats} help requests")
 
@@ -109,7 +116,9 @@ class Command(BaseCommand):
         last = len(spec["levels"]) - 1
         for order, data in enumerate(spec["levels"], start=1):
             is_test = order - 1 == last
-            self._save_level(activity, validate_level(self._level_json(data)), 0 if is_test else order, is_test)
+            level = self._save_level(activity, validate_level(self._level_json(data)), 0 if is_test else order, is_test)
+            if data.get("mode"):
+                self._apply_mode(level, data)
         for index, username in enumerate(spec["students"]):
             enrollment, created = Enrollment.objects.get_or_create(student=users[username], activity=activity)
             if created:  # joined over the first days of the two weeks
@@ -127,13 +136,32 @@ class Command(BaseCommand):
         level.save()
         return level
 
+    def _apply_mode(self, level, data):
+        """Mode settings through the mode's own form and validator, as the level editor does."""
+        mode = get_mode(data["mode"])
+        spec = level.spec()
+        form = mode.config_form(data=data["form"])
+        if not form.is_valid():
+            raise CommandError(f"{level.name} ({mode.name}): {form.errors.as_text()}")
+        try:
+            config = mode.config_from_form(form.cleaned_data, spec)
+        except ValidationError as exc:
+            raise CommandError(f"{level.name} ({mode.name}): {exc.messages}") from exc
+        issues = mode.validate(config, spec)
+        if issues:
+            raise CommandError(f"{level.name} ({mode.name}): {'; '.join(map(str, issues))}")
+        level.mode, level.mode_config = mode.name, config
+        level.full_clean()
+        level.save()
+
     def _level_json(self, data):
         """Level JSON from a Python solution: blocks via the converter, outputs via the engine."""
         n_inputs = len(data["inputs"])
         n_outputs = max(2 if "CT_OUTPUT_2" in data["solution"] else 1, 1)
         solution, _ = from_python(data["solution"], n_inputs=n_inputs, n_outputs=n_outputs)
         used = set(_block_types(solution))
-        for mistake in data["mistakes"]:  # the realistic wrong programs must be buildable too
+        # The realistic wrong programs, and a mode's snippets, must be buildable too.
+        for mistake in [*data["mistakes"], *data.get("extra", ()), data.get("form", {}).get("snippet_code", "")]:
             program, _ = from_python(mistake, n_inputs=n_inputs, n_outputs=n_outputs)
             used |= set(_block_types(program))
         result = interpreter.run(solution, data["inputs"], [[] for _ in range(n_outputs)])
