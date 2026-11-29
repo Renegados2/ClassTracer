@@ -59,14 +59,14 @@ class EngineResultTests(SimpleTestCase):
 
 
 class RegistryTests(SimpleTestCase):
-    def test_implemented_modes_are_registered_planned_ones_are_not(self):
-        for name in (DEFAULT, "dummy", "fill_condition", "fix_bug", "predict_output"):
+    def test_every_mode_name_is_registered(self):
+        for name in (DEFAULT, "dummy", "fill_condition", "fix_bug", "predict_output", "convert_construct"):
+            self.assertIn(name, MODE_NAMES)
             self.assertTrue(is_registered(name))
-        for planned in ("convert_construct",):
-            self.assertIn(planned, MODE_NAMES)
-            self.assertFalse(is_registered(planned))
-            with self.assertRaises(KeyError):
-                get_mode(planned)
+            self.assertEqual(get_mode(name).name, name)
+        self.assertEqual({m.name for m in all_modes()}, set(MODE_NAMES))
+        with self.assertRaises(KeyError):
+            get_mode("not_a_mode")
 
     def test_every_mode_is_complete(self):
         for mode in all_modes():

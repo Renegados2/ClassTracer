@@ -10,7 +10,7 @@ settings. Code: `apps/levels/modes/`.
 | `fill_condition` | The teacher's program has gaps (`if ...:` / `while ...:`). Students fill each one from choices or a builder (variable / operator / value), and the program runs on every test case (the level's tapes + extra cases). A wrong condition names the failing case and the gap, never the condition. Logged as `WRONG_OUTPUT` until `contracts` has `WRONG_CONDITION`. See `modes/fill_condition.py`. |
 | `fix_bug` | Fix a buggy program by changing only the parts the teacher marked. It must pass every test case. See below. |
 | `predict_output` | Read a fixed snippet and predict its output (final tapes, or a step-by-step table of chosen variables). The engine computes the answer; see `modes/predict_output.py`. |
-| `convert_construct` | Planned. Valid model choices, but not registered: saving a level with one is refused. |
+| `convert_construct` | Rewrite the teacher's working snippet with another construct (`while`/`for`/`if`; `for` = the `repeat` block). Config: `snippet`, `source`, `target`, `test_cases` (level-JSON tape shape; the level's own tapes are always test 1). Correct = every test passes **and** an `ast` check finds the target and no source, so the unchanged original fails. Outcomes `not_equivalent` → `WRONG_OUTPUT`, `wrong_construct` → `INVALID_PROGRAM` (no dedicated ErrorType yet). |
 
 ## What a mode provides (`Mode` in `base.py`)
 
