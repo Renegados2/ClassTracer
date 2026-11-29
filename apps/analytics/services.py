@@ -105,6 +105,7 @@ def record_attempt(*, student, level, program, result: dict, view="blocks", code
         steps=result["steps"],
         output=[tape["actual"] for tape in result["tapes"]["outputs"]],
         error=result["error"],
+        failing_block=str(result.get("failing_block") or "")[:64],
         try_number=previous_tries + 1,
         time_spent_ms=max(0, min(int(time_spent_ms or 0), MAX_TIME_PER_TRY_MS)),
     )
