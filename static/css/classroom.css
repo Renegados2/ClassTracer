@@ -1,0 +1,29 @@
+/* Teacher class tools + the students' announcement banner (apps/classroom). */
+
+/* Banner on the game screen. Meaning comes from the icon and the "Teacher" label, not color. */
+.class-banner {
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+  margin: 0.4rem 0; padding: 0.45rem 0.75rem;
+  background: #fff7e0; color: #2b2233; border: 2px solid #e0a43a; border-radius: 6px;
+}
+.class-banner[hidden] { display: none; }
+.class-banner-icon { font-size: 1.1rem; }
+.class-banner-label { font-weight: 700; }
+.class-banner-text { flex: 1 1 16rem; overflow-wrap: anywhere; }
+.class-banner-meta { font-size: 0.8rem; opacity: 0.75; }
+.class-banner button { padding: 0.15rem 0.5rem; }
+
+/* Teacher pages */
+.ct-announce { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 0.75rem; align-items: center; max-width: 40rem; }
+.ct-announce button { grid-column: 2; justify-self: start; }
+.ct-list { list-style: none; padding: 0; }
+.ct-list li { display: flex; gap: 0.75rem; align-items: baseline; padding: 0.35rem 0; border-bottom: 1px solid var(--line, #ddd); }
+.ct-list li > span:nth-child(2) { flex: 1; overflow-wrap: anywhere; }
+.ct-group { display: flex; gap: 0.75rem; align-items: center; margin: 0.35rem 0; }
+.ct-new-group { margin: 0.75rem 0; display: flex; gap: 0.5rem; align-items: center; }
+.ct-chat { list-style: none; padding: 0; max-width: 44rem; }
+.ct-chat li { margin: 0.5rem 0; padding: 0.5rem 0.75rem; border: 1px solid var(--line, #ddd); border-radius: 6px; }
+.ct-chat li.from-teacher { margin-left: 3rem; border-left-width: 4px; }
+.ct-chat li.from-student { margin-right: 3rem; }
+.ct-chat-who { font-weight: 700; margin-right: 0.5rem; }
+.ct-chat p { margin: 0.25rem 0 0; }

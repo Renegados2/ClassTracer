@@ -30,6 +30,22 @@
       </nav>
     </div>
 
+    {# --- classroom (begin): the teacher's live announcement banner --- #}
+    {% if user.is_student %}
+    <link rel="stylesheet" href="{% static 'css/classroom.css' %}">
+    <div class="class-banner" id="class-banner" role="status" aria-live="polite" hidden
+         data-url="{% url 'classroom:feed' level.activity_id %}" data-activity="{{ level.activity_id }}"
+         data-realtime="{{ help_realtime }}" data-ws-path="/ws/help/" data-poll-seconds="{{ help_poll_seconds }}">
+      <span class="class-banner-icon" aria-hidden="true">📣</span>
+      <span class="class-banner-label">Teacher:</span>
+      <span class="class-banner-text" data-banner-text></span>
+      <span class="class-banner-meta" data-banner-meta></span>
+      <button type="button" class="secondary" data-banner-dismiss>Dismiss</button>
+    </div>
+    <script type="module" src="{% static 'js/classroom/banner.js' %}"></script>
+    {% endif %}
+    {# --- classroom (end) --- #}
+
     <div class="work">
       {% if level.description %}<p class="level-description">{{ level.description }}</p>{% endif %}
       {# Level modes (apps/levels/modes): the mode's student UI component mounts here. #}

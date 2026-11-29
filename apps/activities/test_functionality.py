@@ -50,7 +50,10 @@ class EveryLinkWorksTests(DemoDataTestCase):
                 continue
             if "text/html" not in response.get("Content-Type", ""):
                 continue
-            for href in re.findall(r'(?:href|action)="([^"#]+)"', response.content.decode()):
+            html = response.content.decode()
+            # Links, plus the actions of GET forms (POST forms change data: not links).
+            get_forms = re.findall(r'<form(?![^>]*method="post")[^>]*action="([^"#]+)"', html, re.I)
+            for href in re.findall(r'href="([^"#]+)"', html) + get_forms:
                 target = urlparse(urljoin(url, href.replace("&amp;", "&")))
                 if target.netloc or SKIP.search(target.path) or ("/admin/" in target.path and target.query):
                     continue

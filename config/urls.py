@@ -21,3 +21,7 @@ urlpatterns.append(path("ladder/", include("apps.help_ladder.urls")))
 # --- practice (begin) ---
 urlpatterns.append(path("play/practice/", include("apps.practice.urls")))
 # --- practice (end) ---
+
+# --- classroom (begin) ---
+urlpatterns.append(path("classroom/", include("apps.classroom.urls")))
+# --- classroom (end) ---

@@ -237,3 +237,10 @@ INSTALLED_APPS.append("apps.practice")
 # Offer a practice round after this many failed runs on one level that blame the same Concept.
 PRACTICE_OFFER_AFTER = max(1, int(os.getenv("PRACTICE_OFFER_AFTER", "3")))
 # --- practice (end) ----------------------------------------------------------
+
+# --- classroom (begin) -------------------------------------------------------
+# Teacher class tools (apps/classroom): difficulty groups, announcements, help-chat history.
+INSTALLED_APPS.append("apps.classroom")
+# How long an announcement stays in the students' banner.
+CLASSROOM_ANNOUNCEMENT_HOURS = max(1, int(os.getenv("CLASSROOM_ANNOUNCEMENT_HOURS", "12")))
+# --- classroom (end) ---------------------------------------------------------

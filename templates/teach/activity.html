@@ -4,6 +4,9 @@
 {% block content %}
 <p><a href="{% url 'teach:home' %}">← My activities</a></p>
 <h1>{{ activity.title }}</h1>
+{# --- classroom (begin) --- #}
+<p><a class="button secondary" href="{% url 'classroom:tools' activity.pk %}">Class tools: groups, announcements, help chats</a></p>
+{# --- classroom (end) --- #}
 
 <section class="card joincode">
   <div>
