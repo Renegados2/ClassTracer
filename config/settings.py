@@ -188,3 +188,11 @@ if HELP_REALTIME == "channels":
         if _channel_redis
         else {"BACKEND": "channels.layers.InMemoryChannelLayer"}
     }
+
+
+# --- practice (begin) --------------------------------------------------------
+# Reinforcement rounds + stars (apps/practice). Deterministic, no AI.
+INSTALLED_APPS.append("apps.practice")
+# Offer a practice round after this many failed runs on one level that blame the same Concept.
+PRACTICE_OFFER_AFTER = max(1, int(os.getenv("PRACTICE_OFFER_AFTER", "3")))
+# --- practice (end) ----------------------------------------------------------

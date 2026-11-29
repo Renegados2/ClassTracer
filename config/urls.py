@@ -9,3 +9,7 @@ urlpatterns = [
     path("help/", include("apps.help.urls")),
     path("", include("apps.activities.urls")),
 ]
+
+# --- practice (begin) ---
+urlpatterns.append(path("play/practice/", include("apps.practice.urls")))
+# --- practice (end) ---
