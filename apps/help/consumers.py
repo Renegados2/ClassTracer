@@ -44,6 +44,17 @@ class HelpConsumer(AsyncJsonWebsocketConsumer):
                 await self.send_json({"subscribed": request_id})
             else:
                 await self.send_json({"error": "not found", "request_id": request_id})
+        # --- classroom (begin): {"announcements": <activity id>} follows the class banner pings ---
+        activity_id = content.get("announcements") if isinstance(content, dict) else None
+        if isinstance(activity_id, int) and not isinstance(activity_id, bool):
+            from apps.classroom.realtime import activity_group, may_follow_activity
+
+            if await database_sync_to_async(may_follow_activity)(self.scope["user"], activity_id):
+                await self._join(activity_group(activity_id))
+                await self.send_json({"announcements": activity_id})
+            else:
+                await self.send_json({"error": "not found", "activity_id": activity_id})
+        # --- classroom (end) ---
 
     async def help_event(self, message):
         await self.send_json(message["event"])

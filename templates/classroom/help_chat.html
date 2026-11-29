@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Help chat · {{ help_request.student.username }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/classroom.css' %}">{% endblock %}
+{% block content %}
+<p><a href="{% url 'classroom:help_history' activity.pk %}">← Help chat history</a></p>
+<h1>{{ help_request.student.get_full_name|default:help_request.student.username }} · {{ help_request.level.name }}</h1>
+<p class="muted small">
+  Asked {{ help_request.created_at|date:"M j, Y H:i" }} · {{ help_request.get_status_display }}
+  {% if help_request.resolved_at %}· closed {{ help_request.resolved_at|date:"M j, H:i" }}{% endif %}
+</p>
+
+<ol class="ct-chat" aria-label="Messages">
+  {% for m in chat %}
+  <li class="{% if m.author_id == help_request.student_id %}from-student{% else %}from-teacher{% endif %}">
+    <span class="ct-chat-who">{% if m.author_id == help_request.student_id %}Student{% else %}Teacher{% endif %} · {{ m.author.get_full_name|default:m.author.username }}</span>
+    <span class="muted small">{{ m.created_at|date:"H:i" }}</span>
+    <p>{{ m.body|linebreaksbr }}</p>
+  </li>
+  {% empty %}
+  <li class="muted">No messages in this chat.</li>
+  {% endfor %}
+</ol>
+{% endblock %}
