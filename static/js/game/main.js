@@ -304,6 +304,9 @@ async function syncFromCode() {
   }
   syncIds(response.program);
   workspace.setProgram(response.program); // loose blocks stay where they were
+  // The new program has new ids, so a kicked block's old parent/index no longer means
+  // anything: undo puts those back as loose blocks where they stood.
+  for (const record of kicked) record.kind = "loose-only";
   storage.set("draft", workspace.state);
   lines = response.lines;
   codeDirty = false;
@@ -326,7 +329,6 @@ buttons.code.addEventListener("click", () =>
 
 async function ensureResult() {
   if (player.loaded) return true;
-  skipAnimations();
   return withBusy(async () => {
     if (mode === "code" && !(await syncFromCode())) return false;
     dume.say("Let me run that…", "thinking");
@@ -343,6 +345,8 @@ buttons.play.addEventListener("click", async () => {
     updateButtons();
     return;
   }
+  // Finish a running kick first: it changes the program, so the old result is stale.
+  skipAnimations();
   if (!(await ensureResult())) return;
   if (player.finished) player.rewind();
   dume.say("Running…", "thinking");
@@ -351,6 +355,7 @@ buttons.play.addEventListener("click", async () => {
 });
 
 buttons.step.addEventListener("click", async () => {
+  skipAnimations();
   if (!(await ensureResult())) return;
   if (player.finished) player.rewind();
   player.step();

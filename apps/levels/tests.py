@@ -262,13 +262,15 @@ class PlayViewTests(TestCase):
         self.assertTrue(response.json()["success"])  # the loose write of 99 was ignored
         self.assertEqual(Attempt.objects.get().layout, layout)
 
-    def test_malformed_layout_is_rejected(self):
+    def test_unusable_layout_still_runs_but_is_not_stored(self):
         self.client.force_login(self.student)
-        response = self.client.post(
-            self.run_url, json.dumps({"program": [], "layout": {"loose": "no"}}), content_type="application/json"
-        )
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(Attempt.objects.exists())
+        too_many = {"loose": [{"x": 0, "y": 0, "blocks": [{"type": "number", "params": {"value": 1}}]}] * 300}
+        for layout in ({"loose": "no"}, too_many):
+            response = self.client.post(
+                self.run_url, json.dumps({"program": VALID["solution"], "layout": layout}), content_type="application/json"
+            )
+            self.assertTrue(response.json()["success"])
+        self.assertEqual([a.layout for a in Attempt.objects.all()], [None, None])
 
     def test_wrong_output_names_the_failing_block(self):
         self.client.force_login(self.student)
