@@ -62,7 +62,8 @@ class RegistryTests(SimpleTestCase):
     def test_default_and_dummy_are_registered_real_modes_are_not(self):
         self.assertTrue(is_registered(DEFAULT))
         self.assertTrue(is_registered("dummy"))
-        for planned in ("fill_condition", "fix_bug", "predict_output", "convert_construct"):
+        self.assertTrue(is_registered("fill_condition"))  # apps/levels/modes/fill_condition.py
+        for planned in ("fix_bug", "predict_output", "convert_construct"):
             self.assertIn(planned, MODE_NAMES)
             self.assertFalse(is_registered(planned))
             with self.assertRaises(KeyError):

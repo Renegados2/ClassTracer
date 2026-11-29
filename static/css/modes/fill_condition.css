@@ -1,0 +1,13 @@
+/* fill_condition level mode (static/js/game/modes/fill_condition.js). Loaded by that module. */
+.fill-condition .fc-gaps { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.5rem; }
+.fill-condition .fc-gap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.fill-condition .fc-gap-name { font-weight: 600; min-width: 4rem; }
+.fill-condition .fc-gap select { font-family: ui-monospace, Consolas, monospace; }
+/* Never color alone: wrong gaps and cases also say ✗ in text. */
+.fill-condition .fc-gap.is-wrong select { border-color: #c2410c; }
+.fill-condition .fc-gap-mark { color: #c2410c; font-size: 0.9em; }
+.fill-condition .fc-cases { border-collapse: collapse; font-size: 0.85rem; width: 100%; }
+.fill-condition .fc-cases th, .fill-condition .fc-cases td { border: 1px solid var(--line); padding: 0.2rem 0.4rem; text-align: left; }
+.fill-condition .fc-cases .mono { font-family: ui-monospace, Consolas, monospace; }
+.fill-condition .fc-cases tr.passed .fc-result { color: #2f8f4e; }
+.fill-condition .fc-cases tr.failed .fc-result { color: #c2410c; font-weight: 600; }

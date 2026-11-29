@@ -7,7 +7,8 @@ settings. Code: `apps/levels/modes/`.
 |---|---|
 | `default` | Build a block program that fills the output tapes. Unchanged behaviour; `mode_config` is `{}`. |
 | `dummy` | Framework demo: type one answer, compared with the teacher's. Offered in the editor only with `DEBUG` on. |
-| `fill_condition`, `fix_bug`, `predict_output`, `convert_construct` | Planned. Valid model choices, but not registered: saving a level with one is refused. |
+| `fill_condition` | The teacher's program has gaps (`if ...:` / `while ...:`). Students fill each one from choices or a builder (variable / operator / value), and the program runs on every test case (the level's tapes + extra cases). A wrong condition names the failing case and the gap, never the condition. Logged as `WRONG_OUTPUT` until `contracts` has `WRONG_CONDITION`. See `modes/fill_condition.py`. |
+| `fix_bug`, `predict_output`, `convert_construct` | Planned. Valid model choices, but not registered: saving a level with one is refused. |
 
 ## What a mode provides (`Mode` in `base.py`)
 
