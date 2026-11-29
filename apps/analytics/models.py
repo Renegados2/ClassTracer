@@ -30,6 +30,9 @@ class Attempt(models.Model):
     steps = models.PositiveIntegerField(default=0)
     output = models.JSONField(default=list, blank=True, help_text="Actual output tapes, in order.")
     error = models.JSONField(null=True, blank=True, help_text="{type, message, block} when the run failed.")
+    failing_block = models.CharField(
+        max_length=64, blank=True, help_text="Id of the block the engine blamed (error or wrong output)."
+    )
     try_number = models.PositiveIntegerField(default=1, help_text="1 for the student's first run of this level.")
     time_spent_ms = models.PositiveIntegerField(default=0, help_text="Active time on the level since the previous run.")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
