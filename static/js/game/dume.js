@@ -1,13 +1,13 @@
 // DUM-E, the tutor robot: a pixel-art sprite that lives in the playing area.
 //
 // State machine (one state at a time, advanced every animation frame):
-//   idle ──(timer)──▶ walking ──(arrived)──▶ idle          wanders freely, over blocks too
+//   idle ──(timer)──▶ walking ──(arrived)──▶ idle          walks along the bottom border, over blocks too
 //   idle/walking ──say()──▶ reacting ──▶ idle             a little hop when he talks
-//   kick(id): going_to_edge ─▶ climbing ─▶ kicking ─▶ returning ─▶ walking ─▶ idle
-//     going_to_edge  walk to the top corner of the nearest side edge
-//     climbing       hop over the border and climb down its OUTSIDE to the block's height
-//     kicking        wind up and kick (calls onKick once: the block flies out)
-//     returning      climb back up, hop inside, walk off to a free spot
+//   kick(id): going_to_bottom ─▶ climbing ─▶ kicking ─▶ returning ─▶ walking ─▶ idle
+//     going_to_bottom walk to the bottom corner of the nearest side edge
+//     climbing       step out sideways and climb UP the OUTSIDE to the block's height
+//     kicking        wind up and kick (calls onKick once: the block flies out sideways)
+//     returning      climb back down, step inside, walk off to a free bottom spot
 //
 // He lives in an overlay layer (.dume-layer) above the playfield, its blocks and its frame.
 // The layer ignores the pointer, so blocks under him can still be dragged and clicked. The
@@ -36,7 +36,7 @@ function rescale() {
   H = SH * PX;
 }
 const snap = (v) => Math.round(v * DPR) / DPR; // align to the device pixel grid
-const SPEED = { walk: 55, rush: 190, climb: 120 }; // px per second
+const SPEED = { walk: 25, rush: 130, climb: 0 }; // px per second
 
 const HEAD = [
   ".......LL.......",
@@ -125,7 +125,7 @@ export class Dume {
     rescale();
     this.applyScale();
     this.x = 40 + W / 2;
-    this.y = this.size().h - 12;
+    this.y = this.size().h; // feet on the inner edge of the playfield's bottom border
     this.areaSize = this.size(); // checked every frame, see onResize()
     this.facing = 1;
     this.mood = "neutral";
@@ -218,7 +218,7 @@ export class Dume {
     if (on) this.enter("walking", { target: this.corner() });
   }
 
-  // Walk to the edge, climb down to the block and kick it out of the program.
+  // Walk to the bottom corner, climb up to the block and kick it out of the program.
   kick(blockId) {
     if (this.mission) this.skip();
     const side = this.x < this.size().w / 2 ? -1 : 1;
@@ -227,7 +227,7 @@ export class Dume {
     this.el.classList.add("on-mission");
     this.workspace.blockElement(blockId)?.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (reducedMotion()) return this.skip();
-    this.enter("going_to_edge");
+    this.enter("going_to_bottom");
   }
 
   // Jump to the end of the kick sequence: the kick happens, DUM-E stands somewhere nearby.
@@ -270,20 +270,20 @@ export class Dume {
         break;
       }
       case "walking":
-        if (this.moveTo(this.data.target, SPEED.walk, dt)) this.enter("idle", { wait: 2 + Math.random() * 3 });
+        if (this.moveTo(this.data.target, SPEED.walk, dt)) this.enter("idle", { wait: 2 + Math.random() * 7 });
         break;
       case "reacting":
         if (this.t > 0.6) this.enter("idle", { wait: 2.5 });
         break;
-      case "going_to_edge":
-        if (this.moveTo(this.edge("top"), SPEED.rush, dt)) this.enter("climbing", { phase: "over" });
+      case "going_to_bottom":
+        if (this.moveTo(this.edge("inside"), SPEED.rush, dt)) this.enter("climbing", { phase: "out" });
         break;
       case "climbing": {
         const target = this.blockFeetY();
-        if (target === null) return this.enter("returning", { phase: "up" }); // block deleted meanwhile
+        if (target === null) return this.enter("returning", { phase: "down" }); // block deleted meanwhile
         this.facing = -m.side; // face the border while holding on
-        if (this.data.phase === "over") {
-          if (this.moveTo({ x: this.edge("outside").x, y: this.y }, SPEED.rush, dt, false)) this.data.phase = "down";
+        if (this.data.phase === "out") {
+          if (this.moveTo({ x: this.edge("outside").x, y: this.y }, SPEED.rush, dt, false)) this.data.phase = "up";
         } else if (this.moveTo({ x: this.x, y: target }, SPEED.climb, dt, false)) {
           this.enter("kicking");
         }
@@ -291,15 +291,15 @@ export class Dume {
       }
       case "kicking":
         if (this.t > 0.3) this.doKick();
-        if (this.t > 0.75) this.enter("returning", { phase: "up" });
+        if (this.t > 0.75) this.enter("returning", { phase: "down" });
         break;
       case "returning": {
         const phase = this.data.phase;
-        if (phase === "up") {
+        if (phase === "down") {
           this.facing = -m.side;
-          if (this.moveTo({ x: this.x, y: this.edge("top").y }, SPEED.climb, dt, false)) this.data.phase = "in";
+          if (this.moveTo({ x: this.x, y: this.edge("inside").y }, SPEED.climb, dt, false)) this.data.phase = "in";
         } else if (phase === "in") {
-          if (this.moveTo(this.edge("top"), SPEED.rush, dt)) {
+          if (this.moveTo(this.edge("inside"), SPEED.rush, dt)) {
             this.endMission();
             this.enter("walking", { target: this.parked ? this.corner() : this.randomSpot(Infinity) });
           }
@@ -348,14 +348,14 @@ export class Dume {
 
   corner() {
     const { w, h } = this.size();
-    return { x: Math.max(W / 2, w - W / 2 - 12), y: Math.max(H, h - 8) };
+    return { x: Math.max(W / 2, w - W / 2 - 12), y: h };
   }
 
-  // "top": inside the area at the top corner of the mission's side; "outside": just past the border.
+  // "inside": near the bottom corner of the mission's side; "outside": same height, just past the border.
   edge(where) {
-    const { w } = this.size();
+    const { w, h } = this.size();
     const side = this.mission?.side ?? -1;
-    const y = H + 6;
+    const y = h;
     if (where === "outside") return { x: side < 0 ? -W / 2 + 8 : w + W / 2 - 8, y };
     return { x: side < 0 ? W / 2 + 6 : w - W / 2 - 6, y };
   }
@@ -373,20 +373,19 @@ export class Dume {
   keepInside(w, h) {
     if (this.mission) return;
     this.x = clamp(this.x, W / 2, Math.max(W / 2, w - W / 2));
-    this.y = clamp(this.y, H, Math.max(H, h));
+    this.y = h;
   }
 
-  // A random spot inside the playfield, at most maxDist away. He walks straight there,
+  // A random spot along the bottom border, at most maxDist away. He walks straight there,
   // over blocks and belts: his layer never blocks the pointer.
   randomSpot(maxDist) {
     const { w, h } = this.size();
-    if (w < W + 12 || h < H + 12) return { x: this.x, y: this.y };
+    if (w < W + 12 || h < H + 12) return { x: this.x, y: h };
     for (let i = 0; i < 20; i++) {
       const x = W / 2 + 6 + Math.random() * (w - W - 12);
-      const y = H + 6 + Math.random() * (h - H - 12);
-      if (Math.hypot(x - this.x, y - this.y) <= maxDist) return { x, y };
+      if (Math.abs(x - this.x) <= maxDist) return { x, y: h };
     }
-    return { x: this.x, y: this.y };
+    return { x: this.x, y: h };
   }
 
   // --- drawing -------------------------------------------------------------
@@ -394,11 +393,13 @@ export class Dume {
   pose() {
     const s = this.state;
     const step = Math.floor(this.walked / 9) % 2;
-    if (s === "walking" || s === "going_to_edge" || (s === "returning" && this.data.phase !== "up")) {
+    const walking = s === "walking" || s === "going_to_bottom" ||
+      (s === "returning" && this.data.phase === "in") || (s === "climbing" && this.data.phase === "out");
+    if (walking) {
       return { legs: step ? "walkA" : "walkB", arms: "down" };
     }
-    if (s === "climbing" || (s === "returning" && this.data.phase === "up")) {
-      const moving = s === "climbing" ? this.data.phase === "down" : true;
+    if (s === "climbing" || (s === "returning" && this.data.phase === "down")) {
+      const moving = s === "climbing" ? this.data.phase === "up" : true;
       const alt = moving ? Math.floor(this.clock * 6) % 2 : 0;
       return { legs: "climb", arms: alt ? "climbB" : "climbA" };
     }

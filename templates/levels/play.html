@@ -6,30 +6,13 @@
 {% block main %}
 <main class="game" id="game">
   <aside class="palette" id="palette" aria-label="Block palette">
-    <h2>Blocks</h2>
+    <h2 class="palette-title">Blocks</h2>
     <div class="palette-items" id="palette-items"></div>
     <p class="palette-hint hint-blocks">Drag blocks anywhere in the play area. Only blocks snapped under ▶ start run; loose ones are faded. Drop a block back here to delete it.</p>
     <p class="palette-hint hint-code">Code view: click a block to insert its Python. Press &lt;/&gt; to turn your code back into blocks.</p>
   </aside>
 
   <section class="stage" aria-label="Playing area">
-    <div class="stage-toolbar">
-      <a class="back" href="{% url 'activities:detail' level.activity.pk %}">← {{ level.activity.title }}</a>
-      <h1>{{ level.name }}</h1>
-      <div class="controls" role="group" aria-label="Run controls">
-        <button type="button" id="btn-play" class="ctl play" title="Play">▶ Play</button>
-        <button type="button" id="btn-step" class="ctl" title="Step one block">⏭ Step</button>
-        <button type="button" id="btn-reset" class="ctl" title="Reset">⟲ Reset</button>
-        <button type="button" id="btn-skip" class="ctl" title="Skip DUM-E's animation (Esc)" hidden>⏩ Skip</button>
-        <button type="button" id="btn-undo" class="ctl" title="Put back the block DUM-E kicked out" hidden>↶ Undo kick</button>
-        <label class="speed">Speed <input type="range" id="speed" min="1" max="10" value="5"></label>
-      </div>
-      <nav class="level-nav">
-        {% if previous %}<a href="{% url 'levels:play' previous.pk %}">‹ Prev</a>{% endif %}
-        <a id="next-link" {% if next and next_unlocked %}href="{% url 'levels:play' next.pk %}"{% else %}hidden{% endif %}>Next ›</a>
-      </nav>
-    </div>
-
     {# --- classroom (begin): announcement styles + script (the bubble itself sits in .scene-art; modules are deferred) --- #}
     {% if user.is_student %}
     <link rel="stylesheet" href="{% static 'css/classroom.css' %}">
@@ -37,40 +20,64 @@
     {% endif %}
     {# --- classroom (end) --- #}
 
+    <div class="stage-top">
+      <section class="level-card" aria-label="Level briefing">
+        <h1 class="level-card-title">{{ level.name }}</h1>
+        <a class="back" href="{% url 'activities:detail' level.activity.pk %}">← {{ level.activity.title }}</a>
+        {% if level.description %}<p class="level-description">{{ level.description }}</p>{% endif %}
+        {# Level modes (apps/levels/modes): the mode's student UI component mounts here. #}
+        <section class="mode-panel" id="mode-panel" aria-label="Your answer" hidden></section>
+      </section>
+
+      <div class="right-stack">
+        <div class="stage-toolbar">
+          <div class="controls" role="group" aria-label="Run controls">
+            <button type="button" id="btn-play" class="ctl play" title="Play">▶ Play</button>
+            <button type="button" id="btn-step" class="ctl" title="Step one block">⏭ Step</button>
+            <button type="button" id="btn-reset" class="ctl" title="Reset">⟲ Reset</button>
+            <button type="button" id="btn-skip" class="ctl" title="Skip DUM-E's animation (Esc)" hidden>⏩ Skip</button>
+            <button type="button" id="btn-undo" class="ctl" title="Put back the block DUM-E kicked out" hidden>↶ Undo kick</button>
+            <label class="speed">Speed <input type="range" id="speed" min="1" max="10" value="5"></label>
+          </div>
+          <nav class="level-nav">
+            {% if previous %}<a href="{% url 'levels:play' previous.pk %}">‹ Prev</a>{% endif %}
+            <a id="next-link" {% if next and next_unlocked %}href="{% url 'levels:play' next.pk %}"{% else %}hidden{% endif %}>Next ›</a>
+          </nav>
+        </div>
+
+        <section class="scene" id="scene">
+          <div class="scene-art">
+            <canvas id="scene-canvas" width="112" height="56" role="img" aria-label="The teacher at a desk"></canvas>
+            <button type="button" class="code-btn" id="btn-code" aria-pressed="false" title="Show and edit your program as Python">&lt;/&gt;</button>
+            {% if user.is_student %}<button type="button" class="teacher-hotspot" id="btn-help" title="Ask your teacher for help"><span class="sr-only">Ask your teacher for help</span><span class="hotspot-hint" aria-hidden="true">Ask for help</span></button>{% endif %}
+            {# --- classroom (begin): the announcement pops out of the teacher's head as a speech bubble --- #}
+            {% if user.is_student %}
+            <div class="class-banner class-bubble" id="class-banner" role="status" aria-live="polite" hidden
+                 data-url="{% url 'classroom:feed' level.activity_id %}" data-activity="{{ level.activity_id }}"
+                 data-realtime="{{ help_realtime }}" data-ws-path="/ws/help/" data-poll-seconds="{{ help_poll_seconds }}">
+              <span class="class-banner-icon" aria-hidden="true">📣</span>
+              <span class="class-banner-label">Teacher:</span>
+              <span class="class-banner-text" data-banner-text></span>
+              <span class="class-banner-meta" data-banner-meta></span>
+              <button type="button" class="secondary" data-banner-dismiss>Dismiss</button>
+            </div>
+            {% endif %}
+            {# --- classroom (end) --- #}
+          </div>
+          {% if user.is_student %}<section class="help-chat" id="help-chat" aria-label="Chat with your teacher" hidden></section>{% endif %}
+        </section>
+
+        <section class="vars" aria-label="Variables"><h2>Variables</h2><dl id="vars"></dl>
+          {% if user.is_student %}<section class="practice" id="practice" aria-live="polite" hidden></section>{% endif %}</section>
+      </div>
+    </div>
+
     <div class="work">
-      {% if level.description %}<p class="level-description">{{ level.description }}</p>{% endif %}
-      {# Level modes (apps/levels/modes): the mode's student UI component mounts here. #}
-      <section class="mode-panel" id="mode-panel" aria-label="Your answer" hidden></section>
       <div class="play-area" id="play-area">
         <div class="workspace" id="workspace" aria-label="Program as blocks"></div>
         <div class="codeview" id="codeview" aria-label="Program as Python" hidden></div>
       </div>
     </div>
-
-    <div class="scene" id="scene">
-      <div class="scene-art">
-        <canvas id="scene-canvas" width="112" height="56" role="img" aria-label="The teacher at a desk"></canvas>
-        <button type="button" class="code-btn" id="btn-code" aria-pressed="false" title="Show and edit your program as Python">&lt;/&gt;</button>
-        {% if user.is_student %}<button type="button" class="teacher-hotspot" id="btn-help" title="Ask your teacher for help"><span class="sr-only">Ask your teacher for help</span><span class="hotspot-hint" aria-hidden="true">Ask for help</span></button>{% endif %}
-        {# --- classroom (begin): the announcement pops out of the teacher's head as a speech bubble --- #}
-        {% if user.is_student %}
-        <div class="class-banner class-bubble" id="class-banner" role="status" aria-live="polite" hidden
-             data-url="{% url 'classroom:feed' level.activity_id %}" data-activity="{{ level.activity_id }}"
-             data-realtime="{{ help_realtime }}" data-ws-path="/ws/help/" data-poll-seconds="{{ help_poll_seconds }}">
-          <span class="class-banner-icon" aria-hidden="true">📣</span>
-          <span class="class-banner-label">Teacher:</span>
-          <span class="class-banner-text" data-banner-text></span>
-          <span class="class-banner-meta" data-banner-meta></span>
-          <button type="button" class="secondary" data-banner-dismiss>Dismiss</button>
-        </div>
-        {% endif %}
-        {# --- classroom (end) --- #}
-      </div>
-      {% if user.is_student %}<section class="help-chat" id="help-chat" aria-label="Chat with your teacher" hidden></section>{% endif %}
-    </div>
-
-    <div class="vars" aria-label="Variables"><h2>Variables</h2><dl id="vars"></dl>
-      {% if user.is_student %}<section class="practice" id="practice" aria-live="polite" hidden></section>{% endif %}</div>
 
     <div class="tapes" id="tapes" aria-label="Input and output tapes"></div>
   </section>

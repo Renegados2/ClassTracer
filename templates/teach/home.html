@@ -1,30 +1,48 @@
 {% extends "base.html" %}
 {% block title %}My activities · ClassTracer{% endblock %}
+{% block body_class %}teach-home{% endblock %}
 {% block content %}
-<h1>My activities</h1>
-<table class="table">
-  <thead><tr><th>Activity</th><th>Join code</th><th>Levels</th><th>Students</th><th>Created</th></tr></thead>
-  <tbody>
-  {% for activity in activities %}
-    <tr>
-      <td><a href="{% url 'teach:activity' activity.pk %}"><strong>{{ activity.title }}</strong></a></td>
-      <td class="code">{{ activity.join_code }}</td>
-      <td>{{ activity.level_count }}</td>
-      <td>{{ activity.student_count }}</td>
-      <td>{{ activity.created_at|date:"M j, Y" }}</td>
-    </tr>
-  {% empty %}
-    <tr><td colspan="5" class="muted">No activities yet. Create your first one below.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+{# Layout wrappers for the dashboard look (static/css/arcade.css, "Teacher dashboard"). Styling only. #}
+<div class="teach-dash">
+  <nav class="teach-side" aria-label="Teacher pages">
+    <a class="teach-side__btn is-active" href="{% url 'teach:home' %}" aria-current="page"><span class="teach-side__icon" aria-hidden="true">★</span>My activities</a>
+    <div class="teach-side__art" aria-hidden="true"></div>{# decorative trophy slot: no sprite yet #}
+  </nav>
 
-<section class="card">
-  <h2>New activity</h2>
-  <form method="post">{% csrf_token %}
-    {{ form.as_div }}
-    <button type="submit">Create activity</button>
-  </form>
-  <p class="muted small">A join code is generated automatically. Add levels on the next page.</p>
-</section>
+  <div class="teach-main">
+    <section class="teach-panel teach-panel--list" aria-labelledby="teach-list-title">
+      <h1 id="teach-list-title" class="teach-panel__title">My activities</h1>
+      <div class="teach-table-wrap">
+        <table class="table teach-table">
+          <thead><tr><th>Activity</th><th>Join code</th><th class="teach-num">Levels</th><th class="teach-num">Students</th><th>Created</th></tr></thead>
+          <tbody>
+          {% for activity in activities %}
+            <tr>
+              <td><a href="{% url 'teach:activity' activity.pk %}"><strong>{{ activity.title }}</strong></a></td>
+              <td class="code">{{ activity.join_code }}</td>
+              <td class="teach-num">{{ activity.level_count }}</td>
+              <td class="teach-num">{{ activity.student_count }}</td>
+              <td>{{ activity.created_at|date:"M j, Y" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="muted">No activities yet. Create your first one below.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card teach-panel teach-panel--new">
+      <h2 class="teach-panel__title">New activity</h2>
+      <div class="teach-new">
+        <form method="post">{% csrf_token %}
+          {{ form.as_div }}
+          <button type="submit">Create activity</button>
+        </form>
+        <div class="teach-new__art" aria-hidden="true"></div>{# decorative clipboard slot: no sprite yet #}
+      </div>
+      <p class="muted small">A join code is generated automatically. Add levels on the next page.</p>
+    </section>
+  </div>
+</div>
 {% endblock %}

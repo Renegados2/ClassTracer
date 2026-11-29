@@ -1,75 +1,104 @@
 {% extends "base.html" %}
 {% load static progress_tags %}
 {% block title %}{{ activity.title }} · ClassTracer{% endblock %}
+{% block body_class %}teach-activity{% endblock %}
 {% block content %}
-<p><a href="{% url 'teach:home' %}">← My activities</a></p>
-<h1>{{ activity.title }}</h1>
-{# --- classroom (begin) --- #}
-<p><a class="button secondary" href="{% url 'classroom:tools' activity.pk %}">Class tools: groups, announcements, help chats</a></p>
-{# --- classroom (end) --- #}
+{# Layout wrappers for the editor look (static/css/arcade.css, "Teacher activity editor"). Styling only. #}
+<div class="teach-sky" aria-hidden="true">
+  <span class="teach-sky__cloud teach-sky__cloud--1"></span><span class="teach-sky__cloud teach-sky__cloud--2"></span>
+  <span class="teach-sky__cloud teach-sky__cloud--3"></span>
+  <span class="teach-sky__star"></span><span class="teach-sky__star"></span><span class="teach-sky__star"></span>
+  <span class="teach-sky__star"></span><span class="teach-sky__star"></span>
+</div>
+<div class="teach-dash">
+  <nav class="teach-side" aria-label="Teacher pages">
+    <a class="teach-side__btn is-active" href="{% url 'teach:home' %}"><span class="teach-side__icon" aria-hidden="true">★</span>My activities</a>
+    <div class="teach-side__art" aria-hidden="true"></div>{# decorative trophy slot: no sprite yet #}
+  </nav>
 
-<section class="card joincode">
-  <div>
-    <span class="muted small">Join code</span>
-    <div class="code big" id="join-code">{{ activity.join_code }}</div>
+  <div class="teach-main">
+    <section class="teach-panel teach-edit" aria-labelledby="teach-edit-title">
+      <div class="teach-edit__head">
+        <p class="teach-edit__back"><a class="teach-back" href="{% url 'teach:home' %}">← My activities</a></p>
+        <div class="teach-edit__titles">
+          <p class="teach-edit__kicker">Edit activity:</p>
+          <h1 id="teach-edit-title" class="teach-edit__title">{{ activity.title }}</h1>
+        </div>
+      </div>
+
+      <section class="card teach-sub teach-sub--details">
+        <h2 class="teach-visually-hidden">Details</h2>
+        <form method="post" id="activity-details-form">{% csrf_token %}
+          {{ form.as_div }}
+        </form>{# its Save button sits in the bottom action bar (form= attribute) #}
+      </section>
+
+      <section class="card joincode teach-sub teach-summary">
+        <div>
+          <span class="muted small">Join code</span>
+          <div class="code big" id="join-code">{{ activity.join_code }}</div>
+        </div>
+        <form method="post" action="{% url 'teach:join_code' activity.pk %}" onsubmit="return confirm('Generate a new code? The current code will stop working.');">
+          {% csrf_token %}<button type="submit" class="secondary">New code</button>
+        </form>
+      </section>
+
+      <section class="card teach-sub teach-sub--levels">
+        <div class="section-head">
+          <h2>Levels</h2>
+          <a class="button" href="{% url 'teach:level_create' activity.pk %}">+ Add level</a>
+        </div>
+        <p class="muted small">Drag to reorder (or use the arrows). Students unlock each level by solving the one before it. Drop one level in the Test box to make it the final test.</p>
+        <div id="level-order" data-url="{% url 'teach:reorder' activity.pk %}">
+          <ol class="sortable" id="level-list" aria-label="Levels in play order">
+            {% for level in levels %}{% include "teach/_level_item.html" %}{% endfor %}
+          </ol>
+          <h3>Test <span class="muted small">(optional, played last)</span></h3>
+          <ol class="sortable test-zone" id="test-zone" aria-label="Test level">
+            {% if test %}{% with level=test %}{% include "teach/_level_item.html" %}{% endwith %}{% endif %}
+          </ol>
+          <p class="save-status muted small" id="order-status" role="status"></p>
+        </div>
+      </section>
+
+      <section class="card teach-sub teach-sub--students">
+        <div class="section-head">
+          <h2>Students <span class="muted small">({{ students|length }})</span></h2>
+          {% if students %}<a href="{% url 'teach:export' activity.pk %}?attempts=1">Download progress (JSON)</a>{% endif %}
+        </div>
+        <div class="teach-table-wrap">
+          <table class="table teach-table">
+            <thead><tr><th>Student</th><th>Solved</th><th>Tries</th><th>Time</th><th>Last activity</th><th>Joined</th></tr></thead>
+            <tbody>
+            {% for row in students %}
+              <tr>
+                <td><a href="{% url 'teach:student' activity.pk row.student.pk %}">{{ row.student.get_full_name|default:row.student.username }}</a></td>
+                <td>{{ row.solved }} / {{ row.total }}</td>
+                <td>{{ row.tries }}</td>
+                <td>{{ row.time_ms|duration }}</td>
+                <td>{{ row.last|date:"M j, H:i"|default:"–" }}</td>
+                <td>{{ row.joined_at|date:"M j" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="muted">No students yet. Share the join code <strong>{{ activity.join_code }}</strong>.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {# --- classroom (begin) --- #}
+      <p class="teach-tools"><a class="button secondary" href="{% url 'classroom:tools' activity.pk %}">Class tools: groups, announcements, help chats</a></p>
+      {# --- classroom (end) --- #}
+
+      <div class="teach-actionbar">
+        <form method="post" action="{% url 'teach:activity_delete' activity.pk %}" class="danger-zone" onsubmit="return confirm('Delete this activity, its levels and all student attempts?');">
+          {% csrf_token %}<button type="submit" class="danger">Delete activity</button>
+        </form>
+        <button type="submit" form="activity-details-form" class="teach-save">Save</button>
+      </div>
+    </section>
   </div>
-  <form method="post" action="{% url 'teach:join_code' activity.pk %}" onsubmit="return confirm('Generate a new code? The current code will stop working.');">
-    {% csrf_token %}<button type="submit" class="secondary">New code</button>
-  </form>
-</section>
-
-<section class="card">
-  <div class="section-head">
-    <h2>Levels</h2>
-    <a class="button" href="{% url 'teach:level_create' activity.pk %}">+ Add level</a>
-  </div>
-  <p class="muted small">Drag to reorder (or use the arrows). Students unlock each level by solving the one before it. Drop one level in the Test box to make it the final test.</p>
-  <div id="level-order" data-url="{% url 'teach:reorder' activity.pk %}">
-    <ol class="sortable" id="level-list" aria-label="Levels in play order">
-      {% for level in levels %}{% include "teach/_level_item.html" %}{% endfor %}
-    </ol>
-    <h3>Test <span class="muted small">(optional, played last)</span></h3>
-    <ol class="sortable test-zone" id="test-zone" aria-label="Test level">
-      {% if test %}{% with level=test %}{% include "teach/_level_item.html" %}{% endwith %}{% endif %}
-    </ol>
-    <p class="save-status muted small" id="order-status" role="status"></p>
-  </div>
-</section>
-
-<section class="card">
-  <div class="section-head">
-    <h2>Students <span class="muted small">({{ students|length }})</span></h2>
-    {% if students %}<a href="{% url 'teach:export' activity.pk %}?attempts=1">Download progress (JSON)</a>{% endif %}
-  </div>
-  <table class="table">
-    <thead><tr><th>Student</th><th>Solved</th><th>Tries</th><th>Time</th><th>Last activity</th><th>Joined</th></tr></thead>
-    <tbody>
-    {% for row in students %}
-      <tr>
-        <td><a href="{% url 'teach:student' activity.pk row.student.pk %}">{{ row.student.get_full_name|default:row.student.username }}</a></td>
-        <td>{{ row.solved }} / {{ row.total }}</td>
-        <td>{{ row.tries }}</td>
-        <td>{{ row.time_ms|duration }}</td>
-        <td>{{ row.last|date:"M j, H:i"|default:"–" }}</td>
-        <td>{{ row.joined_at|date:"M j" }}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="6" class="muted">No students yet. Share the join code <strong>{{ activity.join_code }}</strong>.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</section>
-
-<section class="card">
-  <h2>Details</h2>
-  <form method="post">{% csrf_token %}
-    {{ form.as_div }}
-    <button type="submit">Save</button>
-  </form>
-</section>
-
-<form method="post" action="{% url 'teach:activity_delete' activity.pk %}" class="danger-zone" onsubmit="return confirm('Delete this activity, its levels and all student attempts?');">
-  {% csrf_token %}<button type="submit" class="danger">Delete activity</button>
-</form>
+</div>
 {% endblock %}
 {% block scripts %}<script type="module" src="{% static 'js/teach/reorder.js' %}"></script>{% endblock %}
