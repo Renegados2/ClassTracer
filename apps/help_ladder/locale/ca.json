@@ -1,0 +1,33 @@
+{
+  "lang": "ca",
+  "ui": {
+    "block_name": "el bloc «{label}»",
+    "block_fallback": "el bloc marcat",
+    "tape_fallback": "la sortida",
+    "original_error": "Error original",
+    "hint_button": "Demana una pista",
+    "hint_from_teacher": "Pista del teu profe",
+    "hint_from_dume": "Pista de DUM-E",
+    "ask_teacher": "Demana ajuda al profe",
+    "still_failing": "Encara t'encalles? El teu profe et pot ajudar: fes clic a la seva taula.",
+    "no_hint": "No tinc cap pista per a aquest. El teu profe et pot ajudar: fes clic a la seva taula.",
+    "hint_error": "Ara mateix no he pogut aconseguir cap pista."
+  },
+  "errors": {
+    "empty_program": "Bip! Encara no hi ha res a sota de ▶ start. Enganxa-hi un bloc i l'executo.",
+    "unconnected_blocks": "Bzzt! Hi ha blocs sense connectar. Només s'executa el que està enganxat a sota de ▶ start, i cada forat necessita un valor.",
+    "infinite_loop": "Els meus engranatges no s'aturen! Després de {step} passos, el bucle prop de {block} encara no s'havia acabat. Què canvia a cada volta?",
+    "empty_tape": "Cloc! Al pas {step} he intentat llegir {tape}, però ja no li quedaven valors. Encara hi ha res per llegir?",
+    "wrong_output": "Bip-bup. El programa ha funcionat, però {tape} no és el que s'esperava. Busca la primera casella que no coincideix.",
+    "runtime_error": "Ai! Alguna cosa s'ha trencat a {block} al pas {step}. Quins valors li han arribat?",
+    "division_by_zero": "Error! Al pas {step}, {block} ha intentat dividir entre zero. Quin valor pot ser 0 aquí?",
+    "undefined_variable": "Mmm. Al pas {step}, {block} ha fet servir una variable que encara no té valor. On l'hauria de rebre abans?",
+    "type_mismatch": "Això no lliga! Al pas {step}, {block} ha rebut valors d'un tipus que no toca. Es barreja un número amb un text?",
+    "bad_value": "Al pas {step}, {block} ha rebut un valor que no pot fer servir. Què espera aquest bloc?",
+    "number_too_big": "Uau! Un número de {block} s'ha fet enorme abans del pas {step}. Hi ha alguna cosa que no para de créixer?",
+    "output_limit": "Massa! Després de {step} passos el teu programa havia escrit massa valors. Hi ha un bucle que escriu sense parar?",
+    "memory_limit": "Tinc la memòria plena! El teu programa necessitava massa espai. Hi ha un valor que no para de créixer?",
+    "timeout": "Zzz… trigava massa i l'he aturat. Hi ha un bucle que no s'acaba mai?",
+    "invalid_program": "Bzzt! No el puc executar: {block} no es pot fer servir així en aquest nivell. Obre l'error original per veure per què."
+  }
+}

@@ -13,3 +13,7 @@ urlpatterns = [
 # --- level_builder (begin) ---
 urlpatterns.append(path("teach/build/", include("apps.level_builder.urls")))
 # --- level_builder (end) ---
+
+# --- help_ladder (begin) ---
+urlpatterns.append(path("ladder/", include("apps.help_ladder.urls")))
+# --- help_ladder (end) ---

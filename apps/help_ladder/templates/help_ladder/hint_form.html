@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Hint · {{ level.name }} · ClassTracer{% endblock %}
+{% block content %}
+<p><a href="{% url 'teach:level_edit' level.pk %}">← {{ level.name }}</a></p>
+<h1>Hint for “{{ level.name }}”</h1>
+
+<form method="post" novalidate>{% csrf_token %}
+  <section class="card">
+    <p class="muted">
+      After {{ hint_after }} failed runs with the same kind of error, students can ask for a hint.
+      Yours comes first; without one, DUM-E's AI hint is used (if AI is on), and otherwise they're
+      sent to you. Point at the problem, don't give the answer. Leave it empty to remove the hint.
+    </p>
+    {% include "teach/_field.html" with field=form.text %}
+  </section>
+  <p><button type="submit">Save hint</button></p>
+</form>
+{% endblock %}

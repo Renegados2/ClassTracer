@@ -224,3 +224,9 @@ LOGGING.setdefault("loggers", {}).setdefault(
 # --- level_builder (begin) ---------------------------------------------------
 INSTALLED_APPS.append("apps.level_builder")
 # --- level_builder (end) -----------------------------------------------------
+
+# --- help_ladder (begin) -----------------------------------------------------
+INSTALLED_APPS.append("apps.help_ladder")
+# Same-kind failed runs on a level (per session) before "ask for a hint" appears.
+HELP_LADDER_HINT_AFTER = max(1, int(os.getenv("HELP_LADDER_HINT_AFTER", "3")))
+# --- help_ladder (end) -------------------------------------------------------
