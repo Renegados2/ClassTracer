@@ -39,7 +39,7 @@ function rescale() {
   H = SH * PX;
 }
 const snap = (v) => Math.round(v * DPR) / DPR; // align to the device pixel grid
-const SPEED = { walk: 25, rush: 130, climb: 0 }; // px per second
+const SPEED = { walk: 25, rush: 130, climb: 90 }; // px per second
 
 const HEAD = [
   ".......LL.......",
