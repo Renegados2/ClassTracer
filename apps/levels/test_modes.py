@@ -60,9 +60,9 @@ class EngineResultTests(SimpleTestCase):
 
 class RegistryTests(SimpleTestCase):
     def test_implemented_modes_are_registered_planned_ones_are_not(self):
-        for name in (DEFAULT, "dummy", "fill_condition", "fix_bug"):
+        for name in (DEFAULT, "dummy", "fill_condition", "fix_bug", "predict_output"):
             self.assertTrue(is_registered(name))
-        for planned in ("predict_output", "convert_construct"):
+        for planned in ("convert_construct",):
             self.assertIn(planned, MODE_NAMES)
             self.assertFalse(is_registered(planned))
             with self.assertRaises(KeyError):
@@ -169,7 +169,9 @@ class LevelModelModeTests(TestCase):
         self.assertEqual((self.level.mode, self.level.mode_config), (DEFAULT, {}))
 
     def test_planned_mode_is_refused(self):
-        self.level.mode = "predict_output"
+        # Any mode in MODE_NAMES that is not registered yet (or, once all are, an unknown name).
+        planned = [name for name in MODE_NAMES if not is_registered(name)]
+        self.level.mode = planned[0] if planned else "not_a_mode"
         with self.assertRaises(ValidationError) as caught:
             self.level.full_clean()
         self.assertIn("mode", caught.exception.message_dict)

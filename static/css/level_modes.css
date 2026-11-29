@@ -12,3 +12,12 @@
 .mode-tests th { font-family: inherit; }
 .mode-tests td.pass { color: #2f8f4e; }
 .mode-tests td.fail { color: #c2410c; }
+
+/* --- predict_output (begin) --- */
+.mode-panel .predict-table { max-width: 32rem; margin: 0.35rem 0; }
+.mode-panel .predict-table input[type="text"] { width: 100%; }
+.mode-panel label.mode-prompt input[type="text"] { display: block; margin-top: 0.2rem; }
+/* The wrong row gets a ✗ as well as a colour. */
+.mode-panel .is-wrong-row td { background: #fdeee4; }
+.mode-panel .is-wrong-row td:first-child::after { content: " ✗"; }
+/* --- predict_output (end) --- */
