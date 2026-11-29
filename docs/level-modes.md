@@ -7,7 +7,8 @@ settings. Code: `apps/levels/modes/`.
 |---|---|
 | `default` | Build a block program that fills the output tapes. Unchanged behaviour; `mode_config` is `{}`. |
 | `dummy` | Framework demo: type one answer, compared with the teacher's. Offered in the editor only with `DEBUG` on. |
-| `fill_condition`, `fix_bug`, `predict_output`, `convert_construct` | Planned. Valid model choices, but not registered: saving a level with one is refused. |
+| `predict_output` | Read a fixed snippet and predict its output (final tapes, or a step-by-step table of chosen variables). The engine computes the answer; see `modes/predict_output.py`. |
+| `fill_condition`, `fix_bug`, `convert_construct` | Planned. Valid model choices, but not registered: saving a level with one is refused. |
 
 ## What a mode provides (`Mode` in `base.py`)
 
