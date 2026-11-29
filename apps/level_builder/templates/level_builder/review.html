@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Review level draft · ClassTracer{% endblock %}
+{% block content %}
+<p><a href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a></p>
+<h1>Review level draft</h1>
+<p class="muted">{% if notice %}{{ notice }} {% endif %}Nothing is saved until you press “Approve &amp; create level”.</p>
+
+<form method="post" action="{% url 'level_builder:review' activity.pk %}" class="level-form" novalidate>{% csrf_token %}
+  {{ form.seed }}
+  {% if form.non_field_errors %}<div class="form-errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+
+  <section class="card">
+    <h2>About</h2>
+    {% include "teach/_field.html" with field=form.name %}
+    {% include "teach/_field.html" with field=form.description %}
+  </section>
+
+  {% include "level_builder/_ranges.html" %}
+
+  <section class="card">
+    <h2>Solution</h2>
+    {% include "teach/_field.html" with field=form.solution_py %}
+  </section>
+
+  <section class="card">
+    <h2>Examples</h2>
+    {% if draft and draft.examples %}
+      <p class="muted small">Outputs come from running the solution in the engine. Example 1 becomes the level's tapes.</p>
+      <table class="table">
+        <thead><tr><th>#</th><th>Input</th><th>Output</th></tr></thead>
+        <tbody>
+        {% for example in draft.examples %}
+          <tr>
+            <td>{{ forloop.counter }}{% if forloop.first %} <span class="badge ok">level tapes</span>{% endif %}</td>
+            <td class="mono">{% for tape in example.inputs %}<div>CT_INPUT_{{ forloop.counter }}: [{{ tape|join:", " }}]</div>{% empty %}<span class="muted">no input</span>{% endfor %}</td>
+            <td class="mono">
+              {% if example.error %}<div class="error-box">⚠ {{ example.error.type }}: {{ example.error.message }}</div>{% endif %}
+              {% for tape in example.outputs %}<div>CT_OUTPUT_{{ forloop.counter }}: [{{ tape|join:", " }}]</div>{% endfor %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if draft.run_errors %}<p class="form-errors">The solution fails on some examples. Fix the solution or the input ranges.</p>{% endif %}
+    {% elif draft and draft.conversion_error %}
+      <p class="muted">No examples: the solution can't be turned into blocks yet (see above).</p>
+    {% else %}
+      <p class="muted">Write a solution and press “Check” to see examples.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Blocks</h2>
+    <p class="muted small">Blocks the solution uses are always enabled. Tick others to add them as distractors. You can change labels and restrictions after creating the level.</p>
+    <ul class="plain-list">
+    {% for block in blocks %}
+      <li>
+        {% if block.derived %}
+          <label class="check"><input type="checkbox" checked disabled> <code>{{ block.type }}</code></label> <span class="muted small">✓ used by the solution</span>
+        {% else %}
+          <label class="check"><input type="checkbox" name="distractors" value="{{ block.type }}"{% if block.type in form.distractors.value %} checked{% endif %}> <code>{{ block.type }}</code></label> <span class="muted small">distractor</span>
+        {% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <label class="check">{{ form.confirmed }} {{ form.confirmed.label }}</label>
+    {% if form.confirmed.errors %}<ul class="errorlist">{% for e in form.confirmed.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" name="action" value="check">Check</button>
+    <button type="submit" name="action" value="reroll">New examples</button>
+    <button type="submit" name="action" value="approve">Approve &amp; create level</button>
+    <a href="{% url 'teach:activity' activity.pk %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

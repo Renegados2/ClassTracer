@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Draft a level · ClassTracer{% endblock %}
+{% block content %}
+<p><a href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a></p>
+<h1>Draft a level</h1>
+<p class="muted">Describe the task. The AI proposes a solution; ClassTracer runs it to show you real examples. Nothing is saved until you approve.</p>
+
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <section class="card">
+    {% include "teach/_field.html" with field=form.description %}
+  </section>
+  {% include "level_builder/_ranges.html" %}
+  <div class="form-actions">
+    <button type="submit">Draft with AI</button>
+    <a href="{% url 'level_builder:review' activity.pk %}">Write the solution myself</a>
+    <a href="{% url 'teach:activity' activity.pk %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

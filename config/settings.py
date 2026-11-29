@@ -220,3 +220,7 @@ LOGGING.setdefault("loggers", {}).setdefault(
     "apps.tutor", {"handlers": ["tutor_console"], "level": os.getenv("AI_LOG_LEVEL", "INFO"), "propagate": False}
 )
 # --- tutor (end) ---------------------------------------------------------------
+
+# --- level_builder (begin) ---------------------------------------------------
+INSTALLED_APPS.append("apps.level_builder")
+# --- level_builder (end) -----------------------------------------------------

@@ -9,3 +9,7 @@ urlpatterns = [
     path("help/", include("apps.help.urls")),
     path("", include("apps.activities.urls")),
 ]
+
+# --- level_builder (begin) ---
+urlpatterns.append(path("teach/build/", include("apps.level_builder.urls")))
+# --- level_builder (end) ---
