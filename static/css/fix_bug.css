@@ -1,0 +1,22 @@
+/* fix_bug level mode panel (static/js/game/modes/fix_bug.js). Loaded by the module itself. */
+.fix-bug .fix-bug-code {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.5rem 0.5rem 3rem;
+  background: #15151c;
+  border-radius: 4px;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9rem;
+}
+.fix-bug .fix-bug-code li { white-space: pre; opacity: 0.6; }
+.fix-bug .fix-bug-code li.is-editable,
+.fix-bug .fix-bug-code li.is-slot { opacity: 1; background: rgba(255, 170, 60, 0.18); outline: 1px dashed #ffaa3c; }
+.fix-bug .fix-bug-code li.is-outside { opacity: 1; background: rgba(255, 80, 80, 0.3); }
+.fix-bug .fix-bug-slot { margin-left: 1rem; color: #ffcf8a; font-size: 0.8rem; white-space: normal; }
+.fix-bug .fix-bug-tests { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.fix-bug .fix-bug-tests th,
+.fix-bug .fix-bug-tests td { padding: 0.2rem 0.4rem; border-bottom: 1px solid #333; text-align: left; }
+.fix-bug .fix-bug-tests .is-correct { color: #7fdc8a; }
+.fix-bug .fix-bug-tests .is-wrong { color: #ff8a8a; }
+@media (prefers-reduced-motion: no-preference) {
+  .fix-bug .fix-bug-code li.is-outside { transition: background 0.2s; }
+}

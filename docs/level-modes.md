@@ -7,7 +7,8 @@ settings. Code: `apps/levels/modes/`.
 |---|---|
 | `default` | Build a block program that fills the output tapes. Unchanged behaviour; `mode_config` is `{}`. |
 | `dummy` | Framework demo: type one answer, compared with the teacher's. Offered in the editor only with `DEBUG` on. |
-| `fill_condition`, `fix_bug`, `predict_output`, `convert_construct` | Planned. Valid model choices, but not registered: saving a level with one is refused. |
+| `fix_bug` | Fix a buggy program by changing only the lines (or slots) the teacher marked; judged on the teacher's test cases. See below. |
+| `fill_condition`, `predict_output`, `convert_construct` | Planned. Valid model choices, but not registered: saving a level with one is refused. |
 
 ## What a mode provides (`Mode` in `base.py`)
 
@@ -38,6 +39,23 @@ the mode's snippet as `program` and no layout. From there:
 There is no separate hint system. On the game screen, a mode's own DUM-E text replaces the
 ladder's tape-oriented message, but the ladder still runs. Practice rounds are offered only
 on default-mode levels.
+
+## fix_bug (`modes/fix_bug.py`, `static/js/game/modes/fix_bug.js`)
+
+- **Config:** `bug_type` (operator, off_by_one, inverted_condition, loop_bound: picks DUM-E's
+  hints, never shown), `buggy` (block program), `editable_lines` and/or `editable_slots`
+  (`"<line>:<path>"`, e.g. `3:condition`, `2:value.op`), `tests` (`[{inputs, expected}]`),
+  optional `prompt` and `fix` (the teacher's reference fix, checked on save, never shown).
+- **Teacher editor:** end a line of the buggy Python with `# editable` (or
+  `# editable: value.op`). Tests are one per line, `1, 2, 3 | 2, 4, 6`; empty = the level's tapes.
+  Saving checks that the buggy program fails a test and that the fix obeys the edit rules and passes.
+- **Line numbers** count `program_to_python(buggy)` lines. It is canonical, so the edit check is
+  the same whether the student edited blocks or Python. Unmarked lines must stay identical and
+  the line count must not change; a slot line may differ only in its marked slot.
+- **Judging:** outside edit → `outside` (InvalidProgram, the line is highlighted, nothing runs);
+  otherwise every test runs in the sandbox → `fixed` / `wrong` / the engine's error kind.
+  The "actual" column comes from running the buggy program, so it is always true.
+- **Logged:** the Attempt stores the student's program (not the snippet).
 
 ## Not done yet
 

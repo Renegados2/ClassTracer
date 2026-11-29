@@ -59,10 +59,10 @@ class EngineResultTests(SimpleTestCase):
 
 
 class RegistryTests(SimpleTestCase):
-    def test_default_and_dummy_are_registered_real_modes_are_not(self):
+    def test_default_and_dummy_are_registered_planned_modes_are_not(self):
         self.assertTrue(is_registered(DEFAULT))
         self.assertTrue(is_registered("dummy"))
-        for planned in ("fill_condition", "fix_bug", "predict_output", "convert_construct"):
+        for planned in ("fill_condition", "predict_output", "convert_construct"):  # fix_bug: test_fix_bug.py
             self.assertIn(planned, MODE_NAMES)
             self.assertFalse(is_registered(planned))
             with self.assertRaises(KeyError):
@@ -169,7 +169,7 @@ class LevelModelModeTests(TestCase):
         self.assertEqual((self.level.mode, self.level.mode_config), (DEFAULT, {}))
 
     def test_planned_mode_is_refused(self):
-        self.level.mode = "fix_bug"
+        self.level.mode = "predict_output"
         with self.assertRaises(ValidationError) as caught:
             self.level.full_clean()
         self.assertIn("mode", caught.exception.message_dict)
