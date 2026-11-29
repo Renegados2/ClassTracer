@@ -25,3 +25,11 @@ urlpatterns.append(path("play/practice/", include("apps.practice.urls")))
 # --- classroom (begin) ---
 urlpatterns.append(path("classroom/", include("apps.classroom.urls")))
 # --- classroom (end) ---
+
+# --- favicon (begin) ---
+# Browsers ask for /favicon.ico on their own (also on pages without base.html, e.g. JSON views).
+from django.templatetags.static import static as _static  # noqa: E402
+from django.views.generic import RedirectView  # noqa: E402
+
+urlpatterns.append(path("favicon.ico", RedirectView.as_view(url=_static("img/favicon/favicon.ico"), permanent=True)))
+# --- favicon (end) ---

@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}ClassTracer{% endblock %}</title>
+  {# Favicons, made from static/img/icon.png (transparent, cropped to the art). #}
+  <link rel="icon" href="{% static 'img/favicon/favicon.ico' %}" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon/favicon-32.png' %}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{% static 'img/favicon/icon-192.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/favicon/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% static 'img/favicon/site.webmanifest' %}">
+  <meta name="theme-color" content="#170f2e">
   <link rel="preload" href="{% static 'fonts/PressStart2P-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   {# Shared arcade layer first (opt-in arc-* classes and --arc-* tokens), then the page styles. #}
   <link rel="stylesheet" href="{% static 'css/arcade.css' %}">
