@@ -203,3 +203,20 @@ AI_TIMEOUT = max(1.0, float(os.getenv("AI_TIMEOUT", "10")))  # seconds per AI ca
 AI_RATE_LIMIT = max(0, int(os.getenv("AI_RATE_LIMIT", "10")))  # AI calls per student per minute; 0 = none
 STUDENT_PROFILE_RETENTION_DAYS = max(1, int(os.getenv("STUDENT_PROFILE_RETENTION_DAYS", "365")))
 # <<< contracts <<<
+
+# --- tutor: OpenAI provider for apps/tutor/ai_service.py (begin) -------------
+import sys as _sys
+
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+AI_HINT_CACHE_SECONDS = max(0, int(os.getenv("AI_HINT_CACHE_SECONDS", "86400")))
+AI_PRICES = env_list("AI_PRICES")  # "model=input/output" USD per 1M tokens, for cost logs
+if len(_sys.argv) > 1 and _sys.argv[1] == "test":
+    OPENAI_API_KEY = ""  # tests never reach the paid API, even with a key in .env
+
+LOGGING = globals().get("LOGGING") or {"version": 1, "disable_existing_loggers": False}
+LOGGING.setdefault("handlers", {}).setdefault("tutor_console", {"class": "logging.StreamHandler"})
+LOGGING.setdefault("loggers", {}).setdefault(
+    "apps.tutor", {"handlers": ["tutor_console"], "level": os.getenv("AI_LOG_LEVEL", "INFO"), "propagate": False}
+)
+# --- tutor (end) ---------------------------------------------------------------
