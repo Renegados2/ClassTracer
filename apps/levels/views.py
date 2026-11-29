@@ -54,6 +54,19 @@ def _neighbours(level: Level):
     return previous, following
 
 
+def _practice_urls(user, level) -> dict | None:
+    """Practice rounds and stars (apps/practice) are for students, who record attempts.
+
+    They re-run a block program on new tapes, so only the default mode has them."""
+    if not user.is_student or level.mode != DEFAULT:
+        return None
+    return {
+        "offer": reverse("practice:offer", args=[level.pk]),
+        "start": reverse("practice:start", args=[level.pk]),
+        "review": reverse("practice:review", args=[level.pk]),
+    }
+
+
 def _mode_data(level, spec) -> dict:
     """The mode part of the game data. Never includes answers (Mode.public_config)."""
     mode = level.get_mode()
@@ -109,6 +122,7 @@ def play(request, pk):
         "snippets": SNIPPETS,
         "records_attempts": request.user.is_student,
         "help": _help_data(request.user, level),
+        "practice": _practice_urls(request.user, level),
         "mode": _mode_data(level, spec),
     }
     return render(

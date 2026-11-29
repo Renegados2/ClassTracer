@@ -49,7 +49,8 @@
       {% if user.is_student %}<section class="help-chat" id="help-chat" aria-label="Chat with your teacher" hidden></section>{% endif %}
     </div>
 
-    <div class="vars" aria-label="Variables"><h2>Variables</h2><dl id="vars"></dl></div>
+    <div class="vars" aria-label="Variables"><h2>Variables</h2><dl id="vars"></dl>
+      {% if user.is_student %}<section class="practice" id="practice" aria-live="polite" hidden></section>{% endif %}</div>
 
     <div class="tapes" id="tapes" aria-label="Input and output tapes"></div>
   </section>

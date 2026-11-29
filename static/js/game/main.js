@@ -9,6 +9,7 @@ import { Tapes } from "./tapes.js";
 import { Workspace } from "./workspace.js";
 import { initHelp } from "../help/student.js";
 import { createLadder } from "../help/ladder.js"; // help_ladder
+import { createPractice } from "./practice.js";
 
 const level = JSON.parse(document.getElementById("game-data").textContent);
 const $ = (id) => document.getElementById(id);
@@ -99,6 +100,7 @@ const player = new Player({
     lastSummary = text;
     dume.say(text, result.tutor.mood);
     if (result.progress?.next_url) showNext(result.progress.next_url);
+    practice?.afterRun(result);
     modeUI?.afterRun?.(result);
     if (result.status === "error" || result.status === "failed") {
       flashError();
@@ -420,6 +422,18 @@ if (!snippet && storage.get("mode", "blocks") === "code" && typeof savedCode ===
 player.clear();
 dume.say(level.description || intro(), "neutral");
 updateButtons();
+
+// Practice rounds and stars: the program it runs is the current one, turned into blocks first.
+const practice = createPractice({
+  root: $("practice"),
+  urls: level.practice,
+  say: (text, mood) => dume.say(text, mood),
+  getProgram: () =>
+    withBusy(async () => {
+      if (mode === "code" && !(await syncFromCode())) return null;
+      return workspace.program;
+    }),
+});
 
 // --- help_ladder (begin): handwritten error messages → hint → teacher (students only) ---
 const ladder = level.help

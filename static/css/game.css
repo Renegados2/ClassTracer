@@ -252,3 +252,14 @@ body.game-page .messages { display: none; }
 .help-chat { background: var(--card); border: 2px solid #3b6ea5; border-radius: var(--radius); padding: 0.5rem 0.6rem; }
 .help-chat[data-status="pending"] { border-color: #e0a800; }
 .help-chat .chat-log { max-height: 150px; }
+
+/* Practice rounds and stars (static/js/game/practice.js) */
+.practice { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.practice p { margin: 0.25rem 0; }
+.practice-stars { font-family: var(--font-pixel, inherit); }
+.practice-star-icons { color: #ffd34d; letter-spacing: 0.1em; margin-right: 0.2rem; }
+.practice-label { font-weight: 700; color: var(--muted); }
+.practice-tape code { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.practice-result.passed::before, .practice-result.failed::before { content: none; }
+.practice-btn { margin: 0.3rem 0.3rem 0 0; font-size: 0.75rem; }
+.practice-error { color: #ff8a80; }
