@@ -105,10 +105,11 @@ def run(request, pk):
     if data is None or "program" not in data:
         return JsonResponse({"detail": 'Send JSON like {"program": [...]}.'}, status=400)
     program = data["program"]
-    layout = data.get("layout")  # where blocks sit on the canvas; loose blocks are stored, never run
-    layout_issues = validate_layout(layout) if layout is not None else []
-    if layout_issues:
-        return JsonResponse({"detail": f"The block layout is malformed: {layout_issues[0]}"}, status=400)
+    # Where blocks sit on the canvas; loose blocks are stored, never run. A layout we can't
+    # store (malformed, or too many loose blocks) must not stop the program from running.
+    layout = data.get("layout")
+    if layout is not None and validate_layout(layout):
+        layout = None
     try:
         spec = level.spec()
     except LevelSchemaError:

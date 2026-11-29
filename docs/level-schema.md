@@ -181,7 +181,8 @@ positions next to the program, and they are saved on each Attempt (`Attempt.layo
 
 A loose stack is a list of statements or a single value block. Loose blocks may be
 unfinished (empty slots). `validate_layout` only checks shape and size: 0..100000
-coordinates, at most 200 stacks and 500 blocks.
+coordinates, at most 200 stacks and 500 blocks. A layout that fails these checks is not
+saved (`Attempt.layout` is `null`), but the program still runs.
 
 ### Failing block
 
