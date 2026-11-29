@@ -65,9 +65,10 @@ class StatsPathTests(SummaryFixture, TestCase):
 
     def test_profile_concept_stats_win_over_attempts(self):
         self.attempt(divide_by_zero())  # attempts alone would say "operator"
-        profile = StudentProfile.objects.create(student=self.student)
-        ConceptStats.objects.create(profile=profile, concept="loop", attempts=5, successes=1, error_counts={"infinite_loop": 4})
-        ConceptStats.objects.create(profile=profile, concept="operator", attempts=5, successes=4, error_counts={"division_by_zero": 1})
+        # The attempt already created the profile (analytics signal); overwrite its concept stats.
+        profile, _ = StudentProfile.objects.get_or_create(student=self.student)
+        ConceptStats.objects.update_or_create(profile=profile, concept="loop", defaults={"attempts": 5, "successes": 1, "error_counts": {"infinite_loop": 4}})
+        ConceptStats.objects.update_or_create(profile=profile, concept="operator", defaults={"attempts": 5, "successes": 4, "error_counts": {"division_by_zero": 1}})
         self.assertEqual(self.fetch().json()["summary"]["stats"]["stuck_concept"], "loop")
 
     def test_profile_summary_matches_contract_shape(self):

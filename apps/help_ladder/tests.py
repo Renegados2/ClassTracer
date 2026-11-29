@@ -233,7 +233,7 @@ class PriorityTests(Fixture, TestCase):
         self.fail("div", 2)
         response = self.ask_hint()
         self.assertEqual(response.status_code, 409)
-        self.assertFalse(LevelStats.objects.exists())
+        self.assertFalse(LevelStats.objects.filter(hints_used__gt=0).exists())  # no hint counted
 
     @override_settings(AI_ENABLED=True)
     def test_hints_never_change_grading(self):
@@ -262,7 +262,7 @@ class AIDisabledTests(Fixture, TestCase):
             self.assertTrue(state["suggest_teacher"])  # straight to the HelpRequest flow
             self.assertEqual(self.ask_hint().status_code, 409)
         ai.assert_not_called()
-        self.assertFalse(LevelStats.objects.exists())
+        self.assertFalse(LevelStats.objects.filter(hints_used__gt=0).exists())  # no hint counted
 
     def test_teacher_hint_still_works(self):
         LevelHint.objects.create(level=self.level, text="Which value can be zero?")
