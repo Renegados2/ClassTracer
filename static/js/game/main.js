@@ -104,8 +104,9 @@ const player = new Player({
     modeUI?.afterRun?.(result);
     if (result.status === "error" || result.status === "failed") {
       flashError();
-      // DUM-E only kicks blocks he can see, so not in code view.
-      if (mode === "blocks" && workspace.has(failing)) dume.kick(failing);
+      // DUM-E only kicks blocks he can see, so not in code view. Not in level modes either:
+      // their programs are the teacher's, and kicking a block out would be an edit.
+      if (!modeUI && mode === "blocks" && workspace.has(failing)) dume.kick(failing);
     }
     updateButtons();
   },

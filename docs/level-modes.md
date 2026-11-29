@@ -7,7 +7,8 @@ settings. Code: `apps/levels/modes/`.
 |---|---|
 | `default` | Build a block program that fills the output tapes. Unchanged behaviour; `mode_config` is `{}`. |
 | `dummy` | Framework demo: type one answer, compared with the teacher's. Offered in the editor only with `DEBUG` on. |
-| `fill_condition`, `fix_bug`, `predict_output`, `convert_construct` | Planned. Valid model choices, but not registered: saving a level with one is refused. |
+| `fix_bug` | Fix a buggy program by changing only the parts the teacher marked. It must pass every test case. See below. |
+| `fill_condition`, `predict_output`, `convert_construct` | Planned. Valid model choices, but not registered: saving a level with one is refused. |
 
 ## What a mode provides (`Mode` in `base.py`)
 
@@ -38,6 +39,18 @@ the mode's snippet as `program` and no layout. From there:
 There is no separate hint system. On the game screen, a mode's own DUM-E text replaces the
 ladder's tape-oriented message, but the ladder still runs. Practice rounds are offered only
 on default-mode levels.
+
+## fix_bug
+
+| Part | How it works |
+|---|---|
+| Config | `bug_type` (`operator`, `off_by_one`, `inverted_condition`, `loop_bound`), `snippet` (the buggy program), `editable` (`[{block, slot?}]`) and optional `tests` (`[{inputs, expected}]`, at most 5). |
+| Marking editable parts | The teacher writes the snippet in Python. A line ending in `# fix` makes that statement's params and expression slots editable, but not its body. `# fix: condition` makes only one slot or param editable. |
+| Test cases | The level's own tapes are always test 1, so that run replays on the conveyor belts. Students see each test's expected output and what the buggy program produces. |
+| Config checks | The snippet must use only allowed blocks and fail at least one test. Markers must name a real slot. The level's solution must pass every extra test. |
+| Judging | An empty program is `empty_program`. A change outside the marked parts is `edited_elsewhere` (ErrorType `invalid_program`) and is rejected without running; the comparison is structural, so ids renumbered by the code view don't matter. Otherwise every test runs on the engine, and the first failure gives the ErrorType (a wrong fix is `wrong_output`). |
+| Hints | DUM-E's text says which test failed and how to reason about that bug type. It never says the fix. The help ladder and `ai_service` hints work as for any level. |
+| Game screen | Editable blocks get a dashed outline. DUM-E doesn't kick blocks in mode levels, because that would be an edit. |
 
 ## Not done yet
 
