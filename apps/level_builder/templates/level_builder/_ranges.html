@@ -1,0 +1,15 @@
+<section class="card">
+  <h2>Input ranges</h2>
+  <p class="muted small">What each input tape holds. Whole numbers: min/max are the values. Text: min/max are the number of letters. Length is how many values the tape has.</p>
+  <table class="table">
+    <thead><tr><th>Tape</th><th>Type</th><th>Min</th><th>Max</th><th>Length</th></tr></thead>
+    <tbody>
+    {% for row in form.range_rows %}
+      <tr>
+        <td><code>{{ row.tape }}</code></td>
+        {% for field in row.fields %}<td>{{ field }}{% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>{% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>

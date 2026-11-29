@@ -188,3 +188,8 @@ if HELP_REALTIME == "channels":
         if _channel_redis
         else {"BACKEND": "channels.layers.InMemoryChannelLayer"}
     }
+
+
+# --- level_builder (begin) ---------------------------------------------------
+INSTALLED_APPS.append("apps.level_builder")
+# --- level_builder (end) -----------------------------------------------------

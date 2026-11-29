@@ -3,6 +3,7 @@
 {% block content %}
 <p><a href="{% url 'teach:activity' activity.pk %}">← {{ activity.title }}</a></p>
 <h1>{% if level %}Edit level{% else %}New level{% endif %}</h1>
+{% if not level %}<p class="muted">Or <a href="{% url 'level_builder:describe' activity.pk %}">describe the task and get a checked draft</a> with examples computed by the engine.</p>{% endif %}
 
 <form method="post" class="level-form" novalidate>{% csrf_token %}
   {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
