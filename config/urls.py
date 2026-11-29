@@ -9,3 +9,7 @@ urlpatterns = [
     path("help/", include("apps.help.urls")),
     path("", include("apps.activities.urls")),
 ]
+
+# --- help_ladder (begin) ---
+urlpatterns.append(path("ladder/", include("apps.help_ladder.urls")))
+# --- help_ladder (end) ---

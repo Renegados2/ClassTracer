@@ -1,0 +1,33 @@
+{
+  "lang": "es",
+  "ui": {
+    "block_name": "el bloque «{label}»",
+    "block_fallback": "el bloque marcado",
+    "tape_fallback": "la salida",
+    "original_error": "Error original",
+    "hint_button": "Pedir pista",
+    "hint_from_teacher": "Pista de tu profe",
+    "hint_from_dume": "Pista de DUM-E",
+    "ask_teacher": "Pedir ayuda al profe",
+    "still_failing": "¿Sigues atascado? Tu profe te puede ayudar: haz clic en su mesa.",
+    "no_hint": "No tengo ninguna pista para este. Tu profe te puede ayudar: haz clic en su mesa.",
+    "hint_error": "Ahora mismo no he podido conseguir una pista."
+  },
+  "errors": {
+    "empty_program": "¡Bip! Todavía no hay nada debajo de ▶ start. Engancha un bloque debajo y lo ejecuto.",
+    "unconnected_blocks": "¡Bzzt! Hay bloques sin conectar. Solo se ejecuta lo que está enganchado debajo de ▶ start, y cada hueco necesita un valor.",
+    "infinite_loop": "¡Mis engranajes no paran! Después de {step} pasos, el bucle cerca de {block} seguía sin acabar. ¿Qué cambia en cada vuelta?",
+    "empty_tape": "¡Clonc! En el paso {step} he intentado leer {tape}, pero ya no le quedaban valores. ¿Todavía queda algo por leer?",
+    "wrong_output": "Bip-bup. El programa ha funcionado, pero {tape} no es lo que se esperaba. Busca la primera casilla que no coincide.",
+    "runtime_error": "¡Ay! Algo se ha roto en {block} en el paso {step}. ¿Qué valores le han llegado?",
+    "division_by_zero": "¡Error! En el paso {step}, {block} ha intentado dividir entre cero. ¿Qué valor puede ser 0 ahí?",
+    "undefined_variable": "Mmm. En el paso {step}, {block} ha usado una variable que todavía no tiene valor. ¿Dónde debería recibirlo antes?",
+    "type_mismatch": "¡Esto no combina! En el paso {step}, {block} ha recibido valores de un tipo que no toca. ¿Se mezcla un número con un texto?",
+    "bad_value": "En el paso {step}, {block} ha recibido un valor que no puede usar. ¿Qué espera ese bloque?",
+    "number_too_big": "¡Uau! Un número de {block} se ha hecho enorme antes del paso {step}. ¿Hay algo que no para de crecer?",
+    "output_limit": "¡Demasiado! Después de {step} pasos tu programa había escrito demasiados valores. ¿Hay un bucle que escribe sin parar?",
+    "memory_limit": "¡Tengo la memoria llena! Tu programa necesitaba demasiado espacio. ¿Hay un valor que no para de crecer?",
+    "timeout": "Zzz… tardaba demasiado y lo he parado. ¿Hay un bucle que no acaba nunca?",
+    "invalid_program": "¡Bzzt! No lo puedo ejecutar: {block} no se puede usar así en este nivel. Abre el error original para ver por qué."
+  }
+}

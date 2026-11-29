@@ -1,0 +1,33 @@
+{
+  "lang": "en",
+  "ui": {
+    "block_name": "the “{label}” block",
+    "block_fallback": "the highlighted block",
+    "tape_fallback": "the output",
+    "original_error": "Original error",
+    "hint_button": "Ask for a hint",
+    "hint_from_teacher": "Your teacher's hint",
+    "hint_from_dume": "DUM-E's hint",
+    "ask_teacher": "Ask your teacher",
+    "still_failing": "Still stuck? Your teacher can help: click them at the desk.",
+    "no_hint": "I have no hint for this one. Your teacher can help: click them at the desk.",
+    "hint_error": "I couldn't get a hint right now."
+  },
+  "errors": {
+    "empty_program": "Beep! There's nothing under ▶ start yet. Snap a block under it and I'll run it.",
+    "unconnected_blocks": "Bzzt! Some blocks aren't plugged in. Only what's snapped under ▶ start runs, and every slot needs a value.",
+    "infinite_loop": "My gears are spinning! After {step} steps the loop near {block} still hadn't stopped. What changes each time around?",
+    "empty_tape": "Clunk! At step {step} I tried to read {tape}, but it had no values left. Is there still something to read?",
+    "wrong_output": "Beep-boop. The program ran, but {tape} isn't what was expected. Find the first box that's different.",
+    "runtime_error": "Ouch! Something broke in {block} at step {step}. What values did it get?",
+    "division_by_zero": "Error! At step {step}, {block} tried to divide by zero. Which value can be 0 there?",
+    "undefined_variable": "Hmm. At step {step}, {block} used a variable that has no value yet. Where should it get one first?",
+    "type_mismatch": "Those don't mix! At step {step}, {block} got values of the wrong kind. Is a number meeting some text?",
+    "bad_value": "At step {step}, {block} got a value it can't use. What does that block expect?",
+    "number_too_big": "Whoa! A number in {block} got far too big by step {step}. Does something keep growing?",
+    "output_limit": "Too much! After {step} steps your program had written too many values. Is a loop writing forever?",
+    "memory_limit": "My memory is full! Your program needed too much space. Does a value keep growing?",
+    "timeout": "Zzz… that took too long, so I stopped it. Is a loop running forever?",
+    "invalid_program": "Bzzt! I can't run this: {block} isn't allowed like that in this level. Open the original error to see why."
+  }
+}

@@ -8,6 +8,7 @@ import { Scene } from "./scene.js";
 import { Tapes } from "./tapes.js";
 import { Workspace } from "./workspace.js";
 import { initHelp } from "../help/student.js";
+import { createLadder } from "../help/ladder.js"; // help_ladder
 
 const level = JSON.parse(document.getElementById("game-data").textContent);
 const $ = (id) => document.getElementById(id);
@@ -88,6 +89,8 @@ const player = new Player({
     const failing = result.failing_block ?? result.error?.block ?? null;
     highlight(failing, "error");
     let text = result.tutor.text;
+    // help_ladder: DUM-E's own words for the error (the original is kept, folded, in the panel).
+    text = ladder?.afterRun(result) || text;
     if (result.progress?.next_url && result.progress.just_unlocked) text += " The next level is unlocked!";
     const loose = workspace.looseCount();
     if (loose) text += ` (${loose} block${loose === 1 ? "" : "s"} not snapped under ▶ start didn't run.)`;
@@ -393,6 +396,23 @@ if (storage.get("mode", "blocks") === "code" && typeof savedCode === "string") {
 player.clear();
 dume.say(level.description || intro(), "neutral");
 updateButtons();
+
+// --- help_ladder (begin): handwritten error messages → hint → teacher (students only) ---
+const ladder = level.help
+  ? createLadder({
+      levelId: level.level_id,
+      say: (text, mood) => dume.say(text, mood),
+      describeBlock: (id) => {
+        const node = workspace.findNode(id);
+        return node ? workspace.label(node.type) : "";
+      },
+      looseCount: () => workspace.looseCount(),
+      mount: $("scene"),
+      before: $("help-chat"),
+      hotspot: $("btn-help"),
+    })
+  : null;
+// --- help_ladder (end) ---
 
 if (level.help) {
   initHelp({ say: (text, mood) => dume.say(text, mood), scene, help: level.help, hotspot: $("btn-help"), panelEl: $("help-chat") });
